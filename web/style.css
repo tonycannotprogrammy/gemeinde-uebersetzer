@@ -271,6 +271,9 @@ mark.glossar-wort {
 .live-zeit { font-size: 0.75rem; color: var(--text-leise); margin-right: 0.4rem; }
 
 /* ------------------------------------------------ Bibel */
+.bibel-art { display: flex; align-items: center; gap: 0.3rem; flex-wrap: wrap; margin-top: -0.3rem; }
+.bibel-art .knopf { padding: 0.15rem 0.6rem; font-size: 0.9rem; }
+.bibel-art .knopf[aria-pressed="true"] { background: var(--akzent); border-color: var(--akzent); color: var(--akzent-text); }
 .bibel-titel { display: flex; align-items: center; gap: 0.5rem; }
 .bibel-ueberschrift { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; font-weight: 700; font-size: 1.15rem; padding-left: 2.2rem; }
 .hinweis { font-size: 0.9rem; color: var(--warnung); }
@@ -363,6 +366,7 @@ label.haken input { width: 1.15rem; height: 1.15rem; margin: 0.15rem 0 0; flex: 
 
 /* Auf Handy/Tablet im Netz: nur lesen und übersetzen */
 .fern .nur-laptop, html:not(.fern) .nur-fern,
+.ohne-tastatur [data-aktion="kuerzel"], .ohne-tastatur #menue kbd,
 .nur-lesen .nur-bearbeiter, .nur-lesen .eintrag-knoepfe, .nur-lesen .karte-knoepfe .mini + .mini, .nur-lesen .tipp-fuss { display: none !important; }
 .nur-lesen-hinweis {
   text-align: center; font-size: 0.8rem; color: var(--text-leise); padding: 0.3rem; background: var(--flaeche);

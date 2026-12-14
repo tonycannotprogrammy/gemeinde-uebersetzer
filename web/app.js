@@ -1358,11 +1358,40 @@ function zeigeStelle(stelle) {
   ladeBibel("/api/bibel?stelle=" + encodeURIComponent(stelle));
 }
 
-// Eingabe ist eine Stelle („Joh 3,16“)? Sonst nach dem Wortlaut suchen.
+// Suchart: automatisch (Stelle, sonst Wortlaut) · nur Stelle · nur Wortlaut – gemerkt pro Gerät
+const BIBEL_ARTEN = ["auto", "stelle", "text"];
+const BIBEL_PLATZHALTER = {
+  auto: "Joh 3,16 · Ioan 3:16 · oder Worte aus dem Vers",
+  stelle: "Stelle: Joh 3,16 · cor 13 · Psalmen 23",
+  text: "Worte aus dem Vers, auch ungenau: der Herr ist mein Hirte",
+};
+let bibelArt = BIBEL_ARTEN.includes(localStorage.getItem("bibelArt")) ? localStorage.getItem("bibelArt") : "auto";
+function setzeBibelArt(art, ansagen) {
+  bibelArt = art;
+  localStorage.setItem("bibelArt", art);
+  for (const k of document.querySelectorAll("[data-bibel-art]")) k.setAttribute("aria-pressed", String(k.dataset.bibelArt === art));
+  $("#stelle").placeholder = BIBEL_PLATZHALTER[art];
+  if (ansagen) toast("Suchen nach: " + { auto: "automatisch", stelle: "Bibelstelle", text: "Wortlaut" }[art]);
+  if (ansagen && $("#stelle").value.trim()) $("#bibel-form").requestSubmit();
+}
+for (const k of document.querySelectorAll("[data-bibel-art]")) {
+  k.addEventListener("click", () => { setzeBibelArt(k.dataset.bibelArt, false); if ($("#stelle").value.trim()) $("#bibel-form").requestSubmit(); $("#stelle").focus(); });
+}
+setzeBibelArt(bibelArt, false);
+
 $("#bibel-form").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const eingabe = $("#stelle").value.trim();
   if (!eingabe) return;
+  $("#bibel-hinweis").hidden = true;
+  if (bibelArt === "text") return sucheWortlaut(eingabe);
+  if (bibelArt === "stelle") {
+    try { zeigeBibel(await api("/api/bibel?stelle=" + encodeURIComponent(eingabe))); } catch (e) {
+      bibelFehler(e.message);
+      $("#bibel-hinweis").append(" ", knopf("link", "Stattdessen im Wortlaut suchen", "Wortlaut suchen", () => setzeBibelArt("text", true)));
+    }
+    return;
+  }
   const sichtlichText = eingabe.split(/\s+/).length >= 3 && !/\d/.test(eingabe);
   let fehler = null;
   if (!sichtlichText) {
@@ -2135,7 +2164,7 @@ const KUERZEL = [
     ["Alt + F4 · Alt + Tab", "Programm schließen · zu anderen Fenstern"],
   ]],
   ["Übersetzen", [["Strg + U", "Richtung umdrehen (Rumänisch ⇄ Deutsch)"]]],
-  ["Bibel", [["Strg + ↑ / ↓", "voriges / nächstes Kapitel"]]],
+  ["Bibel", [["Strg + ↑ / ↓", "voriges / nächstes Kapitel"], ["Strg + U", "Suchart: automatisch → Stelle → Wortlaut"]]],
   ["Lieder", [["Strg + S", "✓ Passt so (als geprüft speichern)"], ["Link einfügen + Enter", "Lied von melodia.ro & Co. holen"]]],
   ["Live (wenn eingeblendet)", [["Strg + L · Leertaste", "Zuhören an/aus"], ["Strg + U", "Sprache des Sprechers wechseln"]]],
 ];
@@ -2176,6 +2205,7 @@ function weitereKuerzel(ev) {
     else { const w = String(getSelection()).trim(); w ? oeffneGlossar({ ro: w }, null, "de") : oeffneGlossar(); }
   } else if (t === "u") {
     if (reiter === "uebersetzen") klick("#richtung");
+    else if (reiter === "bibel") setzeBibelArt(BIBEL_ARTEN[(BIBEL_ARTEN.indexOf(bibelArt) + 1) % 3], true);
     else if (reiter === "live") {
       const s = $("#live-richtung");
       s.selectedIndex = (s.selectedIndex + 1) % s.options.length;

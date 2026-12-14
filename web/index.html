@@ -11,6 +11,8 @@
   try { var t = localStorage.getItem("thema"); if (t) document.documentElement.dataset.thema = t; } catch (e) {}
   // Über das Netz geöffnet (Handy, Tablet): sofort im Nur-Lesen-Modus, ohne Aufblitzen der Ändern-Knöpfe
   if (["127.0.0.1", "localhost", "[::1]"].indexOf(location.hostname) < 0) document.documentElement.classList.add("fern", "nur-lesen");
+  // Handy ohne Maus/Tastatur: Tastenkürzel-Hilfe ausblenden
+  if (window.matchMedia && matchMedia("(any-hover: none)").matches) document.documentElement.classList.add("ohne-tastatur");
   // Mac: Tastenkürzel mit ⌘ statt Strg
   if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) document.documentElement.classList.add("mac");
 </script>
@@ -166,6 +168,12 @@
     <input id="stelle" data-kuerzel="Esc: leeren · Strg+Enter: suchen" type="search" placeholder="Joh 3,16 · Ioan 3:16 · oder Worte aus dem Vers" aria-label="Bibelstelle oder Worte aus dem Vers">
     <button class="knopf haupt" type="submit">Suchen</button>
   </form>
+  <div id="bibel-art" class="bibel-art" role="group" aria-label="Suchart" title="Strg+U wechselt die Suchart" data-kuerzel="Strg+U">
+    <span class="klein">Suchen nach:</span>
+    <button type="button" class="knopf leise" data-bibel-art="auto" title="Erkennt selbst, ob du eine Stelle oder Worte eingibst">Automatisch</button>
+    <button type="button" class="knopf leise" data-bibel-art="stelle" title="Nur Bibelstellen: Joh 3,16 · cor 13 · Psalmen 23">📖 Stelle</button>
+    <button type="button" class="knopf leise" data-bibel-art="text" title="Nur im Wortlaut suchen, auch ungenau – findet Verse, deren Stelle du nicht weißt">🔎 Wortlaut</button>
+  </div>
   <div class="bibel-titel">
     <button id="kap-zurueck" class="knopf leise" type="button" title="Voriges Kapitel (Strg+↑)" data-kuerzel="Strg+↑" disabled>◀</button>
     <div id="bibel-ueberschrift" class="bibel-ueberschrift"></div>

@@ -94,9 +94,9 @@ Free kostet nie etwas (500.000 Zeichen im Monat; ein Sonntag braucht ca. 10.000�
 
 ## Bedienung
 
-**Reiter:** Übersetzen · Bibel · Lieder. Alles Weitere im **☰ Menü** (Glossar, Papierkorb, Sicherung, Einstellungen, Handys).
+**Reiter:** Übersetzen · Bibel · Lieder. Alles Weitere im **☰ Menü** (Glossar, Papierkorb, Sicherung, Einstellungen, Handys). Auf Handys zeigt das Menü nur, was dort auch geht – Einstellungen, Sicherung, Papierkorb und Benutzer gibt es nur am Übersetzer-PC.
 
-**Bibel:** Stelle eintippen – abgekürzt, ohne Nummer oder mit Tippfehlern: `cor 13`, `Kor 13`, `corintenii 13` finden den 1. Korintherbrief, „2 Corinteni 13“ steht als Vorschlag daneben. Oder einfach Worte aus dem Vers.
+**Bibel:** Stelle eintippen – abgekürzt, ohne Nummer oder mit Tippfehlern: `cor 13`, `Kor 13`, `corintenii 13` finden den 1. Korintherbrief, „2 Corinteni 13“ steht als Vorschlag daneben. Oder einfach Worte aus dem Vers. Unter dem Suchfeld wählst du, wonach gesucht wird: **Automatisch** (erkennt es selbst), nur **📖 Stelle** oder nur **🔎 Wortlaut** – praktisch, wenn ein Wort zufällig wie ein Buchname aussieht.
 
 **Glossar:** Begriffe, die immer gleich übersetzt werden sollen („Cina Domnului → das Abendmahl“), mit **＋ Neu**. **Namen** (Prediger, die Gemeinde selbst, Orte) mit **＋ Name** – die werden nie übersetzt (das zweite Feld füllt sich von selbst), und die Spracherkennung schreibt sie richtig. Falsch übersetztes Wort? Maus drauf → **✎ Falsch? → Ins Glossar**.
 
@@ -113,7 +113,7 @@ Free kostet nie etwas (500.000 Zeichen im Monat; ein Sonntag braucht ca. 10.000�
 | **Strg + Enter** | übersetzen |
 | **Strg + K** · **Strg + G** · **Strg + U** | kopieren · ins Glossar · Richtung umdrehen |
 | **Strg + F** | ins Suchfeld |
-| **Strg + ↑ / ↓** | Bibel: voriges / nächstes Kapitel |
+| **Strg + ↑ / ↓** · **Strg + U** | Bibel: voriges / nächstes Kapitel · Suchart wechseln |
 | **Strg + S** | Lied als geprüft speichern |
 | **Esc** | Feld leeren |
 
