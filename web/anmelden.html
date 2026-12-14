@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gemeinde-Übersetzer – Anmelden</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script>
+  try { var t = localStorage.getItem("thema"); if (t) document.documentElement.dataset.thema = t; } catch (e) {}
+  if (!document.documentElement.dataset.thema && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.thema = "dunkel";
+</script>
+</head>
+<body class="anmelde-seite">
+  <main class="anmelde-karte">
+    <img src="icon.svg" alt="" width="64" height="64">
+    <h1>Gemeinde-Übersetzer <span class="ro">Traducător</span></h1>
+    <p id="abgelaufen" class="hinweis fehler" hidden>Dieser QR-Code ist abgelaufen oder wurde schon benutzt.
+      Bitte einen neuen zeigen lassen. <span class="ro">Codul QR a expirat – cereți unul nou.</span></p>
+    <p><b>Bitte anmelden:</b> Am Übersetzer-Laptop unter <b>☰ Menü → 👥 Benutzer &amp; Handys</b> einen QR-Code
+      zeigen lassen und ihn mit der Kamera dieses Handys scannen.</p>
+    <p class="ro">Scanați codul QR afișat pe laptopul de traducere (☰ Meniu → 👥 Utilizatori).</p>
+    <p class="klein">Danach bleibt dieses Gerät angemeldet. Tipp: im Browser-Menü „Zum Startbildschirm hinzufügen“.</p>
+  </main>
+  <script>if (location.search.indexOf("abgelaufen") >= 0) document.getElementById("abgelaufen").hidden = false;</script>
+</body>
+</html>

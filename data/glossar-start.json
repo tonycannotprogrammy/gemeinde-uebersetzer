@@ -1,0 +1,528 @@
+{
+ "version": 1,
+ "eintraege": [
+  {
+   "ro": "Dumnezeu",
+   "de": "Gott"
+  },
+  {
+   "ro": "Domnul",
+   "de": "der Herr",
+   "notiz": "Im AT oft für den Gottesnamen (Luther: HERR)"
+  },
+  {
+   "ro": "Isus Hristos",
+   "de": "Jesus Christus"
+  },
+  {
+   "ro": "Mântuitorul",
+   "de": "der Retter, der Heiland"
+  },
+  {
+   "ro": "Duhul Sfânt",
+   "de": "der Heilige Geist"
+  },
+  {
+   "ro": "Tatăl ceresc",
+   "de": "der himmlische Vater"
+  },
+  {
+   "ro": "Fiul lui Dumnezeu",
+   "de": "der Sohn Gottes"
+  },
+  {
+   "ro": "Mielul lui Dumnezeu",
+   "de": "das Lamm Gottes",
+   "bibelstelle": "Ioan 1:29"
+  },
+  {
+   "ro": "Sfânta Treime",
+   "de": "die Dreieinigkeit"
+  },
+  {
+   "ro": "Cel Atotputernic",
+   "de": "der Allmächtige"
+  },
+  {
+   "ro": "Mângâietorul",
+   "de": "der Tröster",
+   "notiz": "Bezeichnung für den Heiligen Geist",
+   "bibelstelle": "Ioan 14:26"
+  },
+  {
+   "ro": "botezul cu Duhul Sfânt",
+   "de": "die Taufe im Heiligen Geist, die Geistestaufe",
+   "notiz": "Pfingstlicher Kernbegriff",
+   "bibelstelle": "Fapte 2:4"
+  },
+  {
+   "ro": "umplerea cu Duhul Sfânt",
+   "de": "die Erfüllung mit dem Heiligen Geist",
+   "bibelstelle": "Efeseni 5:18"
+  },
+  {
+   "ro": "vorbirea în limbi",
+   "de": "das Sprachenreden, die Zungenrede",
+   "bibelstelle": "1 Corinteni 14:2"
+  },
+  {
+   "ro": "a vorbi în alte limbi",
+   "de": "in anderen Sprachen (Zungen) reden",
+   "bibelstelle": "Fapte 2:4"
+  },
+  {
+   "ro": "darurile Duhului Sfânt",
+   "de": "die Gaben des Heiligen Geistes, die Geistesgaben",
+   "bibelstelle": "1 Corinteni 12:4"
+  },
+  {
+   "ro": "roada Duhului",
+   "de": "die Frucht des Geistes",
+   "bibelstelle": "Galateni 5:22"
+  },
+  {
+   "ro": "prorocie",
+   "de": "die Prophetie, die Weissagung",
+   "notiz": "Auch geschrieben: proorocie",
+   "bibelstelle": "1 Corinteni 14:3"
+  },
+  {
+   "ro": "proroc",
+   "de": "der Prophet",
+   "notiz": "Auch: profet"
+  },
+  {
+   "ro": "tălmăcirea limbilor",
+   "de": "die Auslegung der Sprachen (Zungen)",
+   "bibelstelle": "1 Corinteni 12:10"
+  },
+  {
+   "ro": "deosebirea duhurilor",
+   "de": "die Unterscheidung der Geister",
+   "bibelstelle": "1 Corinteni 12:10"
+  },
+  {
+   "ro": "darul vindecărilor",
+   "de": "die Gabe der Heilung",
+   "bibelstelle": "1 Corinteni 12:9"
+  },
+  {
+   "ro": "vindecare divină",
+   "de": "die göttliche Heilung"
+  },
+  {
+   "ro": "ungerea",
+   "de": "die Salbung",
+   "notiz": "Auch im Sinne von „geistliche Vollmacht“"
+  },
+  {
+   "ro": "ungerea cu untdelemn",
+   "de": "die Salbung mit Öl",
+   "notiz": "Gebet für Kranke",
+   "bibelstelle": "Iacov 5:14"
+  },
+  {
+   "ro": "Rusalii",
+   "de": "Pfingsten",
+   "bibelstelle": "Fapte 2:1"
+  },
+  {
+   "ro": "Cincizecimea",
+   "de": "Pfingsten (das Pfingstfest)"
+  },
+  {
+   "ro": "trezire spirituală",
+   "de": "die Erweckung"
+  },
+  {
+   "ro": "putere de sus",
+   "de": "Kraft aus der Höhe",
+   "bibelstelle": "Luca 24:49"
+  },
+  {
+   "ro": "semne și minuni",
+   "de": "Zeichen und Wunder"
+  },
+  {
+   "ro": "eliberare",
+   "de": "die Befreiung",
+   "notiz": "z. B. von Sucht oder dämonischer Bindung"
+  },
+  {
+   "ro": "Cultul Creștin Penticostal",
+   "de": "die Pfingstbewegung / Pfingstkirche in Rumänien",
+   "notiz": "Offizieller Name der Pfingstgemeinden in Rumänien"
+  },
+  {
+   "ro": "biserica penticostală",
+   "de": "die Pfingstgemeinde"
+  },
+  {
+   "ro": "pocăință",
+   "de": "die Buße, die Umkehr"
+  },
+  {
+   "ro": "pocăit",
+   "de": "ein Gläubiger, ein Bekehrter",
+   "notiz": "Umgangssprachlich in Rumänien für evangelikale Christen"
+  },
+  {
+   "ro": "întoarcerea la Dumnezeu",
+   "de": "die Bekehrung"
+  },
+  {
+   "ro": "nașterea din nou",
+   "de": "die Wiedergeburt",
+   "bibelstelle": "Ioan 3:3"
+  },
+  {
+   "ro": "mântuire",
+   "de": "die Errettung, das Heil"
+  },
+  {
+   "ro": "har",
+   "de": "die Gnade"
+  },
+  {
+   "ro": "îndurare",
+   "de": "die Barmherzigkeit, das Erbarmen"
+  },
+  {
+   "ro": "credință",
+   "de": "der Glaube"
+  },
+  {
+   "ro": "nădejde",
+   "de": "die Hoffnung"
+  },
+  {
+   "ro": "dragoste",
+   "de": "die Liebe"
+  },
+  {
+   "ro": "iertare",
+   "de": "die Vergebung"
+  },
+  {
+   "ro": "păcat",
+   "de": "die Sünde"
+  },
+  {
+   "ro": "fărădelege",
+   "de": "die Missetat, die Ungerechtigkeit"
+  },
+  {
+   "ro": "jertfă",
+   "de": "das Opfer"
+  },
+  {
+   "ro": "ispășire",
+   "de": "die Sühne"
+  },
+  {
+   "ro": "răscumpărare",
+   "de": "die Erlösung (der Loskauf)"
+  },
+  {
+   "ro": "sfințire",
+   "de": "die Heiligung"
+  },
+  {
+   "ro": "sfințenie",
+   "de": "die Heiligkeit"
+  },
+  {
+   "ro": "neprihănire",
+   "de": "die Gerechtigkeit",
+   "notiz": "Cornilescu-Wort für Gerechtigkeit vor Gott"
+  },
+  {
+   "ro": "îndreptățire",
+   "de": "die Rechtfertigung"
+  },
+  {
+   "ro": "împăcare",
+   "de": "die Versöhnung"
+  },
+  {
+   "ro": "legământ",
+   "de": "der Bund"
+  },
+  {
+   "ro": "ispită",
+   "de": "die Versuchung"
+  },
+  {
+   "ro": "smerenie",
+   "de": "die Demut"
+  },
+  {
+   "ro": "ascultare",
+   "de": "der Gehorsam"
+  },
+  {
+   "ro": "părtășie",
+   "de": "die Gemeinschaft",
+   "notiz": "Geistliche Gemeinschaft mit Gott oder untereinander",
+   "bibelstelle": "1 Ioan 1:7"
+  },
+  {
+   "ro": "Împărăția lui Dumnezeu",
+   "de": "das Reich Gottes"
+  },
+  {
+   "ro": "Evanghelia",
+   "de": "das Evangelium"
+  },
+  {
+   "ro": "Cuvântul lui Dumnezeu",
+   "de": "das Wort Gottes"
+  },
+  {
+   "ro": "Sfânta Scriptură",
+   "de": "die Heilige Schrift"
+  },
+  {
+   "ro": "crucea",
+   "de": "das Kreuz"
+  },
+  {
+   "ro": "răstignirea",
+   "de": "die Kreuzigung"
+  },
+  {
+   "ro": "învierea",
+   "de": "die Auferstehung"
+  },
+  {
+   "ro": "înălțarea la cer",
+   "de": "die Himmelfahrt",
+   "bibelstelle": "Fapte 1:9"
+  },
+  {
+   "ro": "a doua venire a Domnului",
+   "de": "die Wiederkunft des Herrn"
+  },
+  {
+   "ro": "răpirea Bisericii",
+   "de": "die Entrückung (der Gemeinde)",
+   "bibelstelle": "1 Tesaloniceni 4:17"
+  },
+  {
+   "ro": "judecata de apoi",
+   "de": "das Jüngste Gericht"
+  },
+  {
+   "ro": "viața veșnică",
+   "de": "das ewige Leben",
+   "bibelstelle": "Ioan 3:16"
+  },
+  {
+   "ro": "cerul",
+   "de": "der Himmel"
+  },
+  {
+   "ro": "iadul",
+   "de": "die Hölle"
+  },
+  {
+   "ro": "diavolul",
+   "de": "der Teufel",
+   "notiz": "Auch: Satan, cel rău (der Böse)"
+  },
+  {
+   "ro": "biserica",
+   "de": "die Gemeinde",
+   "notiz": "Im freikirchlichen Sinn meist „Gemeinde“, nicht „Kirche“"
+  },
+  {
+   "ro": "adunarea",
+   "de": "die Versammlung, die Gemeinde"
+  },
+  {
+   "ro": "frate / soră",
+   "de": "Bruder / Schwester",
+   "notiz": "Anrede unter Gläubigen"
+  },
+  {
+   "ro": "frați și surori",
+   "de": "liebe Geschwister",
+   "notiz": "Typische Anrede in der Predigt"
+  },
+  {
+   "ro": "păstor",
+   "de": "der Pastor"
+  },
+  {
+   "ro": "prezbiter",
+   "de": "der Älteste"
+  },
+  {
+   "ro": "diacon",
+   "de": "der Diakon"
+  },
+  {
+   "ro": "evanghelist",
+   "de": "der Evangelist"
+  },
+  {
+   "ro": "slujitor",
+   "de": "der Diener, der Prediger",
+   "notiz": "„slujitor al Cuvântului“ = Diener am Wort"
+  },
+  {
+   "ro": "ucenic",
+   "de": "der Jünger"
+  },
+  {
+   "ro": "apostol",
+   "de": "der Apostel"
+  },
+  {
+   "ro": "sfinții",
+   "de": "die Heiligen",
+   "notiz": "Im NT: alle Gläubigen"
+  },
+  {
+   "ro": "membru al bisericii",
+   "de": "das Gemeindemitglied"
+  },
+  {
+   "ro": "adunare de tineret",
+   "de": "die Jugendstunde"
+  },
+  {
+   "ro": "școala duminicală",
+   "de": "die Sonntagsschule"
+  },
+  {
+   "ro": "serviciu divin",
+   "de": "der Gottesdienst"
+  },
+  {
+   "ro": "slujbă",
+   "de": "der Dienst, der Gottesdienst"
+  },
+  {
+   "ro": "predică",
+   "de": "die Predigt"
+  },
+  {
+   "ro": "a predica",
+   "de": "predigen"
+  },
+  {
+   "ro": "rugăciune",
+   "de": "das Gebet"
+  },
+  {
+   "ro": "a se ruga",
+   "de": "beten"
+  },
+  {
+   "ro": "post și rugăciune",
+   "de": "Fasten und Beten"
+  },
+  {
+   "ro": "ceas de rugăciune",
+   "de": "die Gebetsstunde"
+  },
+  {
+   "ro": "laudă și închinare",
+   "de": "Lobpreis und Anbetung"
+  },
+  {
+   "ro": "închinare",
+   "de": "die Anbetung"
+  },
+  {
+   "ro": "cântare",
+   "de": "das Lied"
+  },
+  {
+   "ro": "cor",
+   "de": "der Chor"
+  },
+  {
+   "ro": "fanfară",
+   "de": "der Posaunenchor, die Blaskapelle",
+   "notiz": "Typisch in rumänischen Pfingstgemeinden"
+  },
+  {
+   "ro": "mărturie",
+   "de": "das Zeugnis",
+   "notiz": "Persönlicher Bericht im Gottesdienst"
+  },
+  {
+   "ro": "botez în apă",
+   "de": "die (Wasser-)Taufe"
+  },
+  {
+   "ro": "Cina Domnului",
+   "de": "das Abendmahl",
+   "notiz": "Auch: Sfânta Cină",
+   "bibelstelle": "1 Corinteni 11:23"
+  },
+  {
+   "ro": "frângerea pâinii",
+   "de": "das Brotbrechen",
+   "bibelstelle": "Fapte 2:42"
+  },
+  {
+   "ro": "spălarea picioarelor",
+   "de": "die Fußwaschung",
+   "bibelstelle": "Ioan 13:14"
+  },
+  {
+   "ro": "binecuvântare",
+   "de": "der Segen"
+  },
+  {
+   "ro": "a binecuvânta",
+   "de": "segnen"
+  },
+  {
+   "ro": "colectă",
+   "de": "die Kollekte"
+  },
+  {
+   "ro": "zeciuială",
+   "de": "der Zehnte"
+  },
+  {
+   "ro": "chemare la pocăință",
+   "de": "der Aufruf zur Umkehr",
+   "notiz": "Am Ende der Predigt"
+  },
+  {
+   "ro": "vestirea Evangheliei",
+   "de": "die Verkündigung des Evangeliums"
+  },
+  {
+   "ro": "Aleluia!",
+   "de": "Halleluja!"
+  },
+  {
+   "ro": "Amin",
+   "de": "Amen"
+  },
+  {
+   "ro": "Slavă Domnului!",
+   "de": "Ehre sei dem Herrn! / Gott sei Dank!"
+  },
+  {
+   "ro": "Pace!",
+   "de": "Friede (sei mit dir)!",
+   "notiz": "Gruß unter Gläubigen: „Pace, frate!“"
+  },
+  {
+   "ro": "Domnul să vă binecuvânteze!",
+   "de": "Der Herr segne euch!"
+  },
+  {
+   "ro": "Har și pace",
+   "de": "Gnade und Friede",
+   "notiz": "Gruß, oft am Anfang einer Predigt"
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+# Eigene Daten und Schlüssel liegen in ~/.config/gemeinde-uebersetzer/ – nie im Repository
+config.json
+verbrauch.json
+glossary.json
+lieder.json
+sicherungen/
+.DS_Store

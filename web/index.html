@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gemeinde-Übersetzer</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script>
+  // Farbschema sofort setzen, damit nichts aufblitzt
+  try { var t = localStorage.getItem("thema"); if (t) document.documentElement.dataset.thema = t; } catch (e) {}
+  // Über das Netz geöffnet (Handy, Tablet): sofort im Nur-Lesen-Modus, ohne Aufblitzen der Ändern-Knöpfe
+  if (["127.0.0.1", "localhost", "[::1]"].indexOf(location.hostname) < 0) document.documentElement.classList.add("fern", "nur-lesen");
+  // Mac: Tastenkürzel mit ⌘ statt Strg
+  if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) document.documentElement.classList.add("mac");
+</script>
+</head>
+<body>
+
+<header class="kopf">
+  <nav class="reiter" role="tablist" aria-label="Bereich" title="Strg + ← / → wechselt den Reiter">
+    <button role="tab" id="reiter-uebersetzen" aria-controls="seite-uebersetzen" title="Strg+1" data-kuerzel="Strg+1">Übersetzen <span class="ro">Traducere</span></button>
+    <button role="tab" id="reiter-bibel" aria-controls="seite-bibel" title="Strg+2" data-kuerzel="Strg+2">Bibel <span class="ro">Biblia</span></button>
+    <button role="tab" id="reiter-lieder" aria-controls="seite-lieder" title="Strg+4" data-kuerzel="Strg+4">Lieder <span class="ro">Cântări</span></button>
+    <button role="tab" id="reiter-live" aria-controls="seite-live" title="Strg+5" data-kuerzel="Strg+5" hidden class="nur-laptop">Live <span class="ro">Live</span></button>
+  </nav>
+  <div class="kopf-rechts">
+    <span id="status" class="status-pille" title="Wer gerade übersetzt"></span>
+    <button id="menue-knopf" class="knopf leise" type="button" data-kuerzel="Strg+3: Glossar · Strg+→ dann Enter: Menü" aria-haspopup="menu" aria-expanded="false">☰ Menü</button>
+    <div id="menue" class="menue" role="menu" hidden>
+      <button role="menuitem" type="button" data-aktion="glossar">📚 Glossar verwalten <kbd>Strg+3</kbd></button>
+      <button role="menuitem" type="button" data-aktion="papierkorb" class="nur-laptop">🗑 Papierkorb <span class="klein">Gelöschtes zurückholen</span></button>
+      <button role="menuitem" type="button" data-aktion="sicherung" class="nur-laptop" id="menue-sicherung">💾 Sicherung <span class="klein" id="menue-sicherung-info">USB-Stick</span></button>
+      <button role="menuitem" type="button" data-aktion="thema">◐ Hell / Dunkel <kbd>Strg+D</kbd></button>
+      <button role="menuitem" type="button" data-aktion="live" id="menue-live" title="Live-Dolmetschen ist noch im Test – hier ein- und ausblenden" class="nur-laptop">🎙 Live-Reiter zeigen <span class="klein" id="menue-live-zustand">aus</span></button>
+      <button role="menuitem" type="button" data-aktion="einstellungen" class="nur-laptop">⚙ Einstellungen <kbd>Strg+,</kbd></button>
+      <button role="menuitem" type="button" data-aktion="benutzer" class="nur-laptop">👥 Benutzer &amp; Handys <span class="klein">QR-Code</span></button>
+      <button role="menuitem" type="button" data-aktion="abmelden" class="nur-fern" id="menue-abmelden">👤 <span id="menue-benutzer"></span> <span class="klein">Abmelden</span></button>
+      <button role="menuitem" type="button" data-aktion="kuerzel">⌨ Tastenkürzel <kbd>Strg+H</kbd></button>
+      <hr>
+      <a role="menuitem" href="https://www.resursecrestine.ro" target="_blank" rel="noopener noreferrer">Resurse Creștine ↗ <span class="klein">Lieder</span></a>
+      <a role="menuitem" href="https://www.versuricrestine.ro" target="_blank" rel="noopener noreferrer">Versuri Creștine ↗ <span class="klein">Lieder</span></a>
+      <a role="menuitem" href="https://melodia.ro/cantari" target="_blank" rel="noopener noreferrer">melodia.ro ↗ <span class="klein">Lieder · Harfa</span></a>
+      <a role="menuitem" href="https://dero.dict.cc" target="_blank" rel="noopener noreferrer">dict.cc ↗ <span class="klein">Wörterbuch</span></a>
+      <a role="menuitem" href="https://de.langenscheidt.com/deutsch-rumaenisch/" target="_blank" rel="noopener noreferrer">Langenscheidt ↗ <span class="klein">Wörterbuch</span></a>
+      <a role="menuitem" href="https://duck.ai" target="_blank" rel="noopener noreferrer">Duck.ai ↗ <span class="klein">KI</span></a>
+      <p class="menue-hinweis klein" id="menue-app-hinweis" hidden>Programm schließen: <kbd>Alt+F4</kbd></p>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== ÜBERSETZEN ===================== -->
+<main id="seite-uebersetzen" class="seite uebersetzen" role="tabpanel" aria-labelledby="reiter-uebersetzen">
+  <div class="leiste">
+    <button id="richtung" class="knopf richtung" type="button" title="Richtung umdrehen (Strg+U)" data-kuerzel="Strg+U">
+      <span id="richtung-text">Rumänisch → Deutsch</span> <span aria-hidden="true">⇄</span></button>
+    <span id="richtung-hinweis" class="klein"></span>
+    <button id="uebersetzen" class="knopf haupt" type="button" data-kuerzel="Strg+Enter">Übersetzen <kbd>Strg+Enter</kbd></button>
+  </div>
+
+  <div class="felder">
+    <textarea id="quelltext" data-kuerzel="Esc: leeren" spellcheck="false" aria-label="Text zum Übersetzen"
+      placeholder="Text, Lied oder einzelnes Wort hier einfügen …&#10;Introduceți textul aici …"></textarea>
+
+    <section class="ergebnis-spalte" aria-label="Ergebnis">
+      <div id="ergebnis" class="ergebnis" aria-live="polite"><span class="leer">Die Übersetzung erscheint hier.</span></div>
+      <div id="hinweise" class="hinweise"></div>
+      <div class="ergebnis-fuss">
+        <span id="motor" class="klein"></span>
+        <button id="ins-glossar" class="nur-bearbeiter knopf leise" type="button" data-kuerzel="Strg+G"
+          title="Wort im Original und in der Übersetzung markieren, dann hier klicken">＋ Ins Glossar</button>
+        <button id="ergebnis-kopieren" class="knopf" type="button" data-kuerzel="Strg+K" title="Kopieren (Strg+K)" disabled>⧉ Kopieren</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ===================== LIEDER ===================== -->
+<main id="seite-lieder" class="seite lieder" role="tabpanel" aria-labelledby="reiter-lieder" hidden>
+  <form id="lieder-form" class="leiste" autocomplete="off">
+    <input id="lied-suche" data-kuerzel="Esc: leeren" type="search" placeholder="Liedtitel, eine Zeile aus dem Lied – oder einen Link einfügen …" aria-label="Lied suchen">
+    <select id="lied-art" aria-label="Wo suchen">
+      <option value="titlu">im Titel</option>
+      <option value="continut">im Liedtext</option>
+    </select>
+    <button class="knopf haupt" type="submit" title="Auch bei Resurse Creștine und Versuri Creștine suchen (braucht Internet)">Suchen</button>
+    <button id="lied-neu" class="nur-bearbeiter knopf leise klein-knopf" type="button" title="Nur wenn das Lied nirgends zu finden ist: Liedtext selbst einfügen">＋ Eigenes</button>
+  </form>
+  <div id="lieder-felder" class="lieder-felder">
+    <aside id="lied-liste" class="lied-liste" aria-label="Gefundene Lieder" aria-live="polite"></aside>
+    <section id="lied-ansicht" class="lied-ansicht" aria-label="Lied" hidden>
+      <div class="lied-kopf">
+        <button id="lied-zurueck" class="knopf leise nur-schmal" type="button">← Alle Lieder</button>
+        <input id="lied-titel" class="kein-esc" type="text" aria-label="Titel" placeholder="Titel">
+        <span id="lied-status" class="lied-status"></span>
+        <span id="lied-autor" class="klein"></span>
+        <a id="lied-quelle" class="klein" target="_blank" rel="noopener noreferrer" hidden>Quelle ↗</a>
+      </div>
+      <div id="lied-loeschen-frage" class="loeschen-frage" hidden>
+        <span>„<span id="lied-loeschen-titel"></span>“ löschen? <span class="klein">(kommt in den Papierkorb, lässt sich wiederherstellen)</span></span>
+        <button id="lied-loeschen-ja" class="knopf" type="button">Ja, löschen</button>
+        <button id="lied-loeschen-nein" class="knopf haupt" type="button">Abbrechen</button>
+      </div>
+      <div id="lied-roh" class="lied-roh" hidden>
+        <label for="lied-ro" class="klein">Rumänischer Liedtext (Strophen mit einer Leerzeile trennen)</label>
+        <textarea id="lied-ro" lang="ro" spellcheck="false" class="kein-esc"
+          placeholder="Rumänischen Liedtext hier einfügen …"></textarea>
+      </div>
+      <div id="lied-anzeige" class="lied-anzeige" role="group" aria-label="Anzeige">
+        <span class="klein">Anzeige:</span>
+        <button type="button" class="knopf leise nicht-schmal" data-ansicht="neben" title="Rumänisch links, Deutsch rechts">▥ Nebeneinander</button>
+        <button type="button" class="knopf leise" data-ansicht="versetzt" title="Jede Strophe erst rumänisch, dann deutsch">⇅ Strophenweise</button>
+        <button type="button" class="knopf leise" data-ansicht="block" title="Erst das ganze Lied rumänisch, dann deutsch">☰ Erst RO, dann DE</button>
+        <button type="button" id="ro-klappen" class="knopf" aria-pressed="false">▾ Rumänisch ausblenden</button>
+      </div>
+      <div id="lied-strophen" class="lied-strophen" aria-label="Strophen: links Rumänisch, rechts Deutsch zum Bearbeiten"></div>
+      <div class="lied-fuss">
+        <span id="lied-motor" class="klein"></span>
+        <button id="lied-uebersetzen" class="knopf" type="button" data-kuerzel="Strg+Enter">Übersetzen</button>
+        <button id="lied-kopieren" class="knopf" type="button" title="Deutsche Fassung kopieren (Strg+K)" data-kuerzel="Strg+K">⧉ Kopieren</button>
+        <button id="lied-geprueft" class="nur-bearbeiter knopf haupt" type="button" title="Übersetzung ist geprüft und passt (Strg+S)" data-kuerzel="Strg+S">✓ Passt so</button>
+        <div class="mehr nur-bearbeiter">
+          <button id="lied-mehr" class="knopf leise" type="button" aria-haspopup="menu" aria-expanded="false" title="Weitere Aktionen">⋯ Mehr</button>
+          <div id="lied-mehr-menue" class="menue mehr-menue" role="menu" hidden>
+            <button role="menuitem" type="button" id="lied-original">✎ Rumänischen Text bearbeiten</button>
+            <button role="menuitem" type="button" id="lied-loeschen">🗑 Lied löschen <span class="klein">→ Papierkorb</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div id="lied-leer" class="lied-leer">
+      <p>Lied suchen – zuerst in <b>Meine Lieder</b> (ohne Internet), mit <b>Suchen</b> (Enter) auch bei <b>Resurse Creștine</b> und <b>Versuri Creștine</b>.</p>
+      <p class="klein">Ein Lied von <b>melodia.ro</b> (oder einer der anderen Seiten)? Einfach seinen Link ins Suchfeld einfügen und Enter.</p>
+      <p class="klein">Einmal übersetzt, korrigiert und gespeichert, ist das Lied beim nächsten Mal sofort da.</p>
+    </div>
+  </div>
+</main>
+
+<!-- ===================== LIVE ===================== -->
+<main id="seite-live" class="seite live" role="tabpanel" aria-labelledby="reiter-live" hidden>
+  <div class="leiste">
+    <button id="live-start" class="knopf haupt" type="button" data-kuerzel="Strg+L / Leertaste: Start/Stopp">● Zuhören</button>
+    <select id="live-richtung" aria-label="Sprache des Sprechers">
+      <option value="ro">Sprecher: Rumänisch → Deutsch</option>
+      <option value="de">Sprecher: Deutsch → Rumänisch</option>
+      <option value="auto">Sprache automatisch erkennen</option>
+    </select>
+    <span class="pegel" title="Lautstärke am Mikrofon"><span id="live-pegel"></span></span>
+    <span id="live-status" class="klein"></span>
+    <button id="live-kopieren" class="knopf leise" type="button" title="Alle Übersetzungen kopieren (Strg+K)" data-kuerzel="Strg+K">⧉</button>
+    <button id="live-leeren" class="knopf leise" type="button" title="Mitschrift leeren">🗑</button>
+  </div>
+  <div class="live-felder">
+    <div class="live-kopf klein">Gehört</div>
+    <div class="live-kopf klein">Übersetzung</div>
+    <div id="live-text" class="live-text" aria-live="polite">
+      <p class="leer">„● Zuhören“ drücken. Gesprochenes erscheint hier – links wie gehört, rechts übersetzt.<br>
+        Am besten das Mikrofon nah an den Lautsprecher oder ans Mischpult anschließen.</p>
+    </div>
+  </div>
+</main>
+
+<!-- ===================== BIBEL ===================== -->
+<main id="seite-bibel" class="seite bibel" role="tabpanel" aria-labelledby="reiter-bibel" hidden>
+  <form id="bibel-form" class="leiste" autocomplete="off">
+    <input id="stelle" data-kuerzel="Esc: leeren · Strg+Enter: suchen" type="search" placeholder="Joh 3,16 · Ioan 3:16 · oder Worte aus dem Vers" aria-label="Bibelstelle oder Worte aus dem Vers">
+    <button class="knopf haupt" type="submit">Suchen</button>
+  </form>
+  <div class="bibel-titel">
+    <button id="kap-zurueck" class="knopf leise" type="button" title="Voriges Kapitel (Strg+↑)" data-kuerzel="Strg+↑" disabled>◀</button>
+    <div id="bibel-ueberschrift" class="bibel-ueberschrift"></div>
+    <button id="kap-vor" class="knopf leise" type="button" title="Nächstes Kapitel (Strg+↓)" data-kuerzel="Strg+↓" disabled>▶</button>
+  </div>
+  <div id="bibel-hinweis" class="hinweis" hidden></div>
+  <div id="bibel-text" class="bibel-text">
+    <p class="leer">Eine Stelle eingeben, z. B. <b>Joh 3,16</b>, <b>Ps 23</b>, <b>1 Corinteni 13</b> –<br>
+      oder einfach Worte aus dem Vers, auch ungenau: <b>atât de mult a iubit</b>, <b>der Herr ist mein Hirte</b>.</p>
+  </div>
+  <p class="fussnote">Cornilescu (revidiert) · Luther 1912. Neuere Übersetzungen sind urheberrechtlich geschützt.</p>
+</main>
+
+<!-- ===================== GLOSSAR (Dialog) ===================== -->
+<dialog id="glossar-dialog" class="dialog breit">
+  <div class="dialog-kopf">
+    <h2>Glossar <span class="ro">Glosar</span></h2>
+    <span id="glossar-anzahl" class="klein"></span>
+    <button id="glossar-schliessen" class="knopf leise" type="button" aria-label="Schließen">✕</button>
+  </div>
+  <p class="klein">Diese Wörter verwendet der Übersetzer immer. 👤 Namen bleiben unübersetzt. Schnell nachschlagen geht auch direkt im Übersetzungsfeld.</p>
+  <div class="leiste">
+    <input id="glossar-suche" data-kuerzel="Esc: schließen" type="search" placeholder="Begriff suchen · caută" aria-label="Glossar durchsuchen">
+    <button id="neu" class="nur-bearbeiter knopf haupt" type="button">＋ Neu</button>
+    <button id="neu-name" class="nur-bearbeiter knopf" type="button" title="Name einer Person, Gemeinde oder eines Ortes – wird nie übersetzt">＋ Name</button>
+    <button id="glossar-import" class="nur-laptop knopf leise" type="button" title="Viele Begriffe auf einmal: Excel, LibreOffice, Word, CSV, Text">⭱ Importieren</button>
+  </div>
+  <form id="glossar-form" class="glossar-form" hidden autocomplete="off">
+    <div class="form-zeile">
+      <label>Rumänisch <input name="ro" type="text" required lang="ro"></label>
+      <label id="de-feld">Deutsch <input name="de" type="text" required lang="de"></label>
+    </div>
+    <label class="haken"><input type="checkbox" name="art" value="name">
+      <span>👤 <b>Name – nicht übersetzen</b> <span class="klein">(Person, Gemeinde, Ort – z. B. „Betel“, „Andrei Popescu“). Hilft auch der Spracherkennung bei „Live“.</span></span></label>
+    <div class="form-zeile">
+      <label><span>Notiz <span class="klein">(optional)</span></span><input name="notiz" type="text"></label>
+      <label class="schmal"><span>Bibelstelle <span class="klein">(optional)</span></span><input name="bibelstelle" type="text" placeholder="Fapte 2:4"></label>
+    </div>
+    <p class="klein">Mehrere Möglichkeiten mit Komma trennen („der Retter, der Heiland“) – der Übersetzer wählt die passende.</p>
+    <div class="form-knoepfe">
+      <button type="button" id="form-loeschen" class="knopf leise gefahr-text" hidden>🗑 Löschen</button>
+      <span id="glossar-meldung" class="meldung" role="alert"></span>
+      <button type="button" id="form-abbrechen" class="knopf">Abbrechen</button>
+      <button type="submit" class="knopf haupt">Speichern</button>
+    </div>
+  </form>
+  <div id="glossar-liste" class="glossar-liste" aria-live="polite"></div>
+</dialog>
+
+<!-- ===================== GLOSSAR IMPORTIEREN ===================== -->
+<dialog id="import-dialog" class="dialog breit">
+  <div class="dialog-kopf">
+    <h2>Glossar importieren</h2>
+    <span class="klein"></span>
+    <button id="import-schliessen" class="knopf leise" type="button" aria-label="Schließen">✕</button>
+  </div>
+  <div id="import-schritt1" class="import-schritt">
+    <p class="klein">Viele Begriffe auf einmal – aus <b>Excel</b> (.xlsx), <b>LibreOffice</b> (.ods), <b>Word</b> (.docx),
+      <b>CSV/TSV</b>, <b>Text</b> oder einer Sicherungsdatei. Spalten: Rumänisch, Deutsch, optional Notiz.
+      In Text und Word: eine Zeile pro Begriff, z. B. <code>Dumnezeu = Gott</code>. Eine Zeile mit nur einem Wort
+      wird ein <b>👤 Name</b>. Du siehst vorher alles und wählst aus.</p>
+    <div class="import-quelle">
+      <button id="import-datei-knopf" class="knopf haupt" type="button">📄 Datei wählen …</button>
+      <input id="import-datei" type="file" accept=".xlsx,.ods,.docx,.csv,.tsv,.txt,.json,text/plain" hidden>
+      <span class="klein">oder Text einfügen:</span>
+    </div>
+    <textarea id="import-text" rows="6" spellcheck="false" placeholder="Dumnezeu = Gott&#10;harul = die Gnade&#10;Betel"></textarea>
+    <div class="dialog-knoepfe"><button id="import-text-knopf" class="knopf" type="button">Vorschau</button></div>
+  </div>
+  <div id="import-schritt2" class="import-schritt" hidden>
+    <div class="leiste import-filter">
+      <input id="import-suche" type="search" placeholder="Filtern …" aria-label="Vorschau filtern">
+      <span id="import-zaehler" class="import-zaehler" role="group" aria-label="Nach Status zeigen"></span>
+    </div>
+    <div class="leiste klein">
+      <label class="haken"><input id="import-alle" type="checkbox"> <span>alle angezeigten auswählen</span></label>
+      <span id="import-format" class="klein"></span>
+    </div>
+    <div id="import-liste" class="glossar-liste import-liste"></div>
+    <div class="dialog-knoepfe">
+      <button id="import-zurueck" class="knopf" type="button">← Andere Datei</button>
+      <button id="import-uebernehmen" class="knopf haupt" type="button">Übernehmen</button>
+    </div>
+  </div>
+  <p id="import-meldung" class="meldung" role="alert"></p>
+</dialog>
+
+<!-- ===================== PAPIERKORB ===================== -->
+<dialog id="papierkorb-dialog" class="dialog breit">
+  <div class="dialog-kopf">
+    <h2>🗑 Papierkorb <span class="ro">Coș</span></h2>
+    <span class="klein">Gelöschte Lieder und Glossar-Begriffe – nichts ist wirklich weg, bis du es hier endgültig löschst.</span>
+    <button id="papierkorb-schliessen" class="knopf leise" type="button" aria-label="Schließen">✕</button>
+  </div>
+  <div id="papierkorb-liste" class="glossar-liste"></div>
+</dialog>
+
+<!-- ===================== SICHERUNG ===================== -->
+<dialog id="sicherung-dialog" class="dialog">
+  <div class="dialog-kopf">
+    <h2>💾 Sicherung <span class="ro">Copie de siguranță</span></h2>
+    <span class="klein"></span>
+    <button id="sicherung-schliessen" class="knopf leise" type="button" aria-label="Schließen">✕</button>
+  </div>
+  <p class="klein">Das Programm speichert jede Änderung sofort und hebt zusätzlich Kopien auf – aber alle auf diesem
+    Laptop. Gegen einen kaputten oder gestohlenen Laptop hilft nur eine Kopie auf einem <b>USB-Stick</b>.
+    Am besten einmal im Monat.</p>
+  <p id="sicherung-letzte" class="key-status"></p>
+  <div id="sicherung-usb" class="sicherung-usb"></div>
+  <details>
+    <summary>Weitere Möglichkeiten</summary>
+    <p><a class="knopf leise" href="/api/sicherung/export" download id="sicherung-download">⭳ Als Datei herunterladen</a>
+      <span class="klein">(landet im Ordner „Downloads“)</span></p>
+    <p><button id="sicherung-einspielen" class="knopf leise" type="button">⭱ Sicherung einspielen</button>
+      <span class="klein">Vorhandenes bleibt, nichts wird doppelt.</span></p>
+    <input id="sicherung-datei" type="file" accept=".json,application/json" hidden>
+  </details>
+  <p id="sicherung-meldung" class="meldung" role="alert"></p>
+</dialog>
+
+<!-- ===================== EINSTELLUNGEN ===================== -->
+<dialog id="einstellungen" class="dialog">
+  <form id="einstellungen-form" autocomplete="off">
+    <h2>Einstellungen <span class="ro">Setări</span></h2>
+    <p class="klein">Nur für Verantwortliche.</p>
+
+    <div id="schritt-pin" class="schritt">
+      <label for="pin" id="pin-label">Admin-PIN</label>
+      <input id="pin" type="password" autocomplete="off">
+      <div id="pin-wiederholen" class="schritt" hidden>
+        <label for="pin2">PIN wiederholen</label>
+        <input id="pin2" type="password" autocomplete="off">
+        <p class="klein">Diesen PIN gut merken – ohne ihn können die Einstellungen nicht mehr geändert werden.</p>
+      </div>
+    </div>
+
+    <div id="schritt-key" class="schritt" hidden>
+      <label for="llm-server">Sprachmodell-Server <span class="klein">(eine Zeile pro Server, der erste erreichbare übersetzt)</span></label>
+      <textarea id="llm-server" rows="3" spellcheck="false"
+        placeholder="http://192.168.1.50:11434 translategemma:12b&#10;http://127.0.0.1:11434 translategemma:4b"></textarea>
+      <label for="whisper-server">Spracherkennungs-Server <span class="klein">(für „Live“, whisper-server)</span></label>
+      <textarea id="whisper-server" rows="2" spellcheck="false" placeholder="http://192.168.1.50:8080"></textarea>
+      <details>
+        <summary>DeepL (optional, als Ersatz)</summary>
+        <p id="key-status" class="key-status"></p>
+        <label for="deepl-key">Neuer DeepL-Schlüssel <span class="klein">(leer = unverändert · Free-Schlüssel enden auf „:fx“, Pro-Schlüssel gehen auch)</span></label>
+        <input id="deepl-key" type="password" spellcheck="false" autocomplete="off">
+        <label for="deepl-limit">Höchstens so viele Zeichen pro Monat <span class="klein">(Schutz vor Kosten; Free: 500.000)</span></label>
+        <input id="deepl-limit" type="text" inputmode="numeric" spellcheck="false" autocomplete="off" placeholder="500000">
+        <label class="haken"><input id="deepl-entfernen" type="checkbox"> <span>Gespeicherten DeepL-Schlüssel löschen</span></label>
+      </details>
+
+      <label for="pin-neu">Admin-PIN ändern <span class="klein">(optional)</span></label>
+      <input id="pin-neu" type="password" autocomplete="off">
+    </div>
+
+    <p id="einstellungen-meldung" class="meldung" role="alert"></p>
+    <div class="dialog-knoepfe">
+      <button class="knopf" id="einstellungen-schliessen" type="button">Schließen</button>
+      <button class="knopf haupt" id="einstellungen-weiter" type="submit">Weiter</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ===================== BENUTZER & HANDYS ===================== -->
+<dialog id="benutzer-dialog" class="dialog breit">
+  <div class="dialog-kopf">
+    <h2>Benutzer &amp; Handys <span class="ro">Utilizatori</span></h2>
+    <span class="klein"></span>
+    <button id="benutzer-schliessen" class="knopf leise" type="button" aria-label="Schließen">✕</button>
+  </div>
+  <form id="benutzer-pin-form" class="schritt" autocomplete="off">
+    <p class="klein">Hier legst du fest, wer den Übersetzer auf dem eigenen Handy benutzen darf. Jede Person scannt
+      einmal ihren QR-Code – danach ist ihr Handy angemeldet. Nur für den Admin.</p>
+    <label for="benutzer-pin">Admin-PIN</label>
+    <input id="benutzer-pin" type="password" autocomplete="off">
+    <p id="benutzer-pin-meldung" class="meldung" role="alert"></p>
+    <div class="dialog-knoepfe"><button class="knopf haupt" type="submit">Weiter</button></div>
+  </form>
+  <div id="benutzer-inhalt" class="benutzer-inhalt" hidden>
+    <form id="benutzer-neu" class="leiste benutzer-neu" autocomplete="off">
+      <input id="benutzer-name" type="text" placeholder="Name, z. B. Maria" aria-label="Name" maxlength="60">
+      <label class="haken"><input id="benutzer-bearbeiten" type="checkbox"> <span>darf Glossar &amp; Lieder bearbeiten</span></label>
+      <button class="knopf haupt" type="submit">＋ Anlegen &amp; QR-Code</button>
+    </form>
+    <div id="benutzer-qr" class="benutzer-qr" hidden>
+      <div id="benutzer-qr-bild" class="qr-bild"></div>
+      <div>
+        <p><b id="benutzer-qr-name"></b>: mit der Handy-Kamera scannen.</p>
+        <p class="klein">Gilt <span id="benutzer-qr-min"></span> Minuten und nur für <b>ein</b> Gerät. Für ein weiteres Gerät
+          einfach nochmal „QR-Code“ drücken. Handy und Laptop müssen im selben WLAN sein.</p>
+        <p class="klein">Adresse (falls die Kamera nicht will): <span id="benutzer-qr-url" class="url"></span></p>
+        <button id="benutzer-qr-zu" class="knopf" type="button">Fertig</button>
+      </div>
+    </div>
+    <p id="benutzer-meldung" class="meldung" role="alert"></p>
+    <div id="benutzer-liste" class="benutzer-liste"></div>
+  </div>
+</dialog>
+
+<!-- ===================== TASTENKÜRZEL ===================== -->
+<dialog id="kuerzel-dialog" class="dialog">
+  <div class="dialog-kopf">
+    <h2>Tastenkürzel <span class="ro">Scurtături</span></h2>
+    <span class="klein"><kbd>Strg</kbd> gedrückt halten zeigt sie auch an den Knöpfen</span>
+    <button id="kuerzel-schliessen" class="knopf leise" type="button" aria-label="Schließen">✕</button>
+  </div>
+  <table id="kuerzel-tabelle" class="kuerzel-tabelle"></table>
+</dialog>
+
+<div id="nur-lesen-hinweis" class="nur-lesen-hinweis" hidden>📱 Nur nachschlagen &amp; übersetzen – ändern geht am Übersetzer-Laptop.</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
