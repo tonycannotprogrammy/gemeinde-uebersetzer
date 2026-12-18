@@ -38,7 +38,7 @@ class HoerFehler(Exception):
 
 def server_liste():
     roh = einstellungen.lade().get("whisper_server") or ""
-    return [z.strip().rstrip("/") for z in str(roh).splitlines()
+    return [z.split()[0].rstrip("/") for z in str(roh).splitlines()
             if z.strip().startswith(("http://", "https://"))]
 
 

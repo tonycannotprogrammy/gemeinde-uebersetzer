@@ -19,7 +19,7 @@ ZEITLIMIT_VERBINDUNG = 2.5   # Sekunden, bis ein Server als â€žnicht erreichbarâ
 ZEITLIMIT_ANTWORT = 600      # Laptop-CPU kann bei langen Liedern Minuten brauchen
 NAMEN = {"ro": ("Romanian", "ro"), "de": ("German", "de")}
 KONTEXT = 8192
-KEEP_ALIVE = "2h"
+KEEP_ALIVE = -1               # Modell bleibt geladen, bis Ollama beendet wird (kein Nachladen mitten im Gottesdienst)
 
 
 class LokalFehler(Exception):

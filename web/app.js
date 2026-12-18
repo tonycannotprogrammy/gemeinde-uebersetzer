@@ -106,6 +106,7 @@ const anderes = (s) => (s === "ro" ? "de" : "ro");
 // ================================================================== Reiter, Menü, Hell/Dunkel
 
 const REITER = ["uebersetzen", "bibel", "lieder", "live"];
+let letzterStatus = null;   // letzte Antwort von /api/status (für die Anzeige oben rechts)
 const sichtbareReiter = () => REITER.filter((r) => !$("#reiter-" + r).hidden);
 const aktuellerReiter = () => REITER.find((r) => !$("#seite-" + r).hidden) || "uebersetzen";
 
@@ -117,6 +118,8 @@ function zeigeReiter(name) {
     $("#reiter-" + r).setAttribute("aria-selected", String(r === name));
   }
   ({ bibel: $("#stelle"), lieder: $("#lied-suche"), live: $("#live-start") }[name] || quelle).focus();
+  if (name === "live") { ladeStatus(); fuelleEingaenge(); }   // frisch prüfen: Live braucht Spracherkennung UND Übersetzer
+  else zeigeStatusPille();
 }
 $("#reiter-uebersetzen").addEventListener("click", () => zeigeReiter("uebersetzen"));
 $("#reiter-bibel").addEventListener("click", () => zeigeReiter("bibel"));
@@ -229,7 +232,6 @@ if (!themaGewaehlt) {
 let NUR_LESEN = document.documentElement.classList.contains("nur-lesen");   // Handy ohne Recht „bearbeiten“
 let FERN = document.documentElement.classList.contains("fern");             // Handy/Tablet im Netz
 async function ladeStatus() {
-  const p = $("#status");
   try {
     const s = await api("/api/status");
     NUR_LESEN = !!s.nur_lesen;
@@ -241,26 +243,40 @@ async function ladeStatus() {
       (NUR_LESEN ? "nachschlagen & übersetzen" : "darf Glossar & Lieder bearbeiten");
     $("#menue-benutzer").textContent = s.benutzer || "";
     if (FERN && aktuellerReiter() === "live") zeigeReiter("uebersetzen");
-    const a = s.aktiv;
-    if (!a) {
-      p.className = "status-pille aus";
-      p.textContent = s.lokal_eingerichtet ? "○ Übersetzer nicht erreichbar" : "○ Kein Übersetzer eingerichtet";
-      p.title = "Bibel und Glossar funktionieren trotzdem.";
-    } else if (a.art === "lokal") {
-      p.className = "status-pille an";
-      p.textContent = "● " + a.name;
-      p.title = "Übersetzt mit dem Sprachmodell " + a.modell + " (" + a.name + ")";
-    } else {
-      const v = s.verbrauch;
-      p.className = "status-pille an" + (v.zeichen / Math.max(1, v.limit) >= 0.8 ? " warnung" : "");
-      p.textContent = "● DeepL";
-      p.title = "DeepL " + (v.tarif || "") + ": " + v.zeichen.toLocaleString("de") + " von " +
-        v.limit.toLocaleString("de") + " Zeichen diesen Monat (vom Programm gezählt)";
-    }
+    letzterStatus = s;
   } catch (e) {
-    p.className = "status-pille aus";
-    p.textContent = "○ Dienst antwortet nicht";
+    letzterStatus = { kaputt: true };
   }
+  zeigeStatusPille();
+}
+
+// Die Anzeige zeigt immer, was die aktuelle Seite braucht: Live → Spracherkennung + Übersetzer, sonst nur den Übersetzer.
+function zeigeStatusPille() {
+  const p = $("#status"), s = letzterStatus;
+  if (!s) return;
+  const setze = (an, text, titel, warnung) => {
+    p.className = "status-pille " + (an ? "an" : "aus") + (warnung ? " warnung" : "");
+    p.textContent = text;
+    p.title = titel || "";
+  };
+  if (s.kaputt) return setze(false, "○ Dienst antwortet nicht");
+  const a = s.aktiv;
+  if (aktuellerReiter() === "live") {
+    if (!s.hoeren) return setze(false, "○ Keine Spracherkennung eingerichtet", "Unter ☰ Menü → ⚙ Einstellungen eintragen.");
+    if (s.hoeren !== "bereit") return setze(false, "○ Spracherkennung nicht erreichbar", "Läuft „whisper-server“ auf dem KI-PC?");
+    if (!a) return setze(false, "○ Übersetzer nicht erreichbar", "Die Spracherkennung (" + s.hoeren_name + ") läuft, aber kein Übersetzer antwortet.");
+    const wer = s.hoeren_name === a.name ? a.name : s.hoeren_name + " + " + a.name;
+    return setze(true, "● Live bereit: " + wer,
+      "Spracherkennung: " + s.hoeren_name + " · Übersetzung: " + a.name + (a.art === "lokal" ? " (" + a.modell + ")" : ""));
+  }
+  if (!a) {
+    return setze(false, s.lokal_eingerichtet ? "○ Übersetzer nicht erreichbar" : "○ Kein Übersetzer eingerichtet",
+      "Bibel und Glossar funktionieren trotzdem.");
+  }
+  if (a.art === "lokal") return setze(true, "● Übersetzer: " + a.name, "Übersetzt mit dem Sprachmodell " + a.modell + " auf „" + a.name + "“");
+  const v = s.verbrauch;
+  setze(true, "● Übersetzer: DeepL", "DeepL " + (v.tarif || "") + ": " + v.zeichen.toLocaleString("de") + " von " +
+    v.limit.toLocaleString("de") + " Zeichen diesen Monat (vom Programm gezählt)", v.zeichen / Math.max(1, v.limit) >= 0.8);
 }
 
 // ================================================================== Übersetzen
@@ -1238,14 +1254,19 @@ async function starteLive() {
     const s = await api("/api/status");
     if (!s.hoeren) throw new Error("Erst unter ⚙ Einstellungen den Spracherkennungs-Server eintragen.");
     if (s.hoeren !== "bereit") throw new Error("Die Spracherkennung ist nicht erreichbar. Läuft „whisper-server“ auf dem Rechner?");
+    const eingang = $("#live-eingang").value;
     live.strom = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
+      audio: { deviceId: eingang ? { exact: eingang } : undefined,
+               echoCancellation: false, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
     });
     await ctx.resume();
+    fuelleEingaenge();   // erst jetzt verrät der Browser die Namen der Geräte
   } catch (e) {
     ctx.close();
     return toast(e.name === "NotAllowedError" ? "Der Browser darf das Mikrofon nicht benutzen – oben links in der Adressleiste erlauben."
-      : e.name === "NotFoundError" ? "Kein Mikrofon gefunden." : e.message);
+      : e.name === "NotFoundError" ? "Kein Mikrofon gefunden."
+      : e.name === "OverconstrainedError" ? "Der gewählte Eingang ist nicht angeschlossen – unter „Eingang“ einen anderen wählen."
+      : e.message);
   }
   live.ctx = ctx;
   live.quelle = live.ctx.createMediaStreamSource(live.strom);
@@ -1260,6 +1281,27 @@ async function starteLive() {
   $("#live-start").classList.add("an");
   $("#live-status").textContent = "Hört zu …";
 }
+// Eingang (Mikrofon, USB-Soundkarte am Mischpult …) – wird pro Gerät im Browser gemerkt
+function gemerkterEingang() { try { return localStorage.getItem("liveEingang") || ""; } catch (e) { return ""; } }
+async function fuelleEingaenge() {
+  const auswahl = $("#live-eingang");
+  if (!navigator.mediaDevices?.enumerateDevices) { auswahl.hidden = true; return; }
+  let geraete = [];
+  try { geraete = (await navigator.mediaDevices.enumerateDevices()).filter((g) => g.kind === "audioinput"); } catch (e) { /* egal */ }
+  const wahl = gemerkterEingang();
+  auswahl.textContent = "";
+  auswahl.append(new Option("Eingang: Standard", ""));
+  geraete.filter((g) => g.deviceId && !["default", "communications"].includes(g.deviceId))
+    .forEach((g, i) => auswahl.append(new Option("Eingang: " + (g.label || "Gerät " + (i + 1)), g.deviceId)));
+  // Nicht angesteckt? Dann Standard zeigen, die Wahl aber behalten – kommt das Gerät wieder, ist sie zurück.
+  auswahl.value = [...auswahl.options].some((o) => o.value === wahl) ? wahl : "";
+}
+$("#live-eingang").addEventListener("change", () => {
+  try { localStorage.setItem("liveEingang", $("#live-eingang").value); } catch (e) { /* egal */ }
+  if (live.an) { stoppeLive(); starteLive(); }   // gleich auf den neuen Eingang umschalten
+});
+navigator.mediaDevices?.addEventListener?.("devicechange", fuelleEingaenge);
+
 function stoppeLive() {
   if (live.sprechend && live.sprache > 0.4) schicke(live.stueck);   // Angefangenes noch übersetzen
   live.sprechend = false;
@@ -1671,7 +1713,46 @@ function einstellungenMeldung(text, ok) {
   m.textContent = text || "";
 }
 
-let llmServerGespeichert = "", whisperGespeichert = "", deeplLimitGespeichert = "";
+let llmServerGespeichert = "", whisperGespeichert = "", deeplLimitGespeichert = "", rechnerNamenGespeichert = {};
+
+// Anzeigenamen: für jeden Rechner, der in den beiden Server-Feldern vorkommt, ein Eingabefeld
+const LOKALE_RECHNER = ["127.0.0.1", "localhost", "[::1]"];
+function rechnerAusFeldern() {
+  const rechner = [];
+  for (const z of ($("#llm-server").value + "\n" + $("#whisper-server").value).split("\n")) {
+    const w = z.trim().split(/\s+/)[0];
+    if (!/^https?:\/\//.test(w)) continue;
+    try { const h = new URL(w).hostname.toLowerCase(); if (h && !rechner.includes(h)) rechner.push(h); } catch (e) { /* unfertig */ }
+  }
+  return rechner;
+}
+function zeigeRechnerNamen() {
+  const box = $("#rechner-namen");
+  const bisher = {};
+  for (const i of box.querySelectorAll("input")) bisher[i.dataset.rechner] = i.value;
+  box.textContent = "";
+  const rechner = rechnerAusFeldern();
+  $("#rechner-namen-feld").hidden = !rechner.length;
+  for (const h of rechner) {
+    const zeile = el("label", "rechner-name");
+    const eingabe = el("input");
+    eingabe.type = "text";
+    eingabe.maxLength = 30;
+    eingabe.dataset.rechner = h;
+    eingabe.placeholder = LOKALE_RECHNER.includes(h) ? "dieser Laptop" : "KI-PC";
+    eingabe.value = h in bisher ? bisher[h] : (rechnerNamenGespeichert[h] || "");
+    zeile.append(el("span", "klein", LOKALE_RECHNER.includes(h) ? "dieser Laptop (" + h + ")" : h), eingabe);
+    box.append(zeile);
+  }
+}
+function rechnerNamenAusFeld() {
+  const n = {};
+  for (const i of $("#rechner-namen").querySelectorAll("input")) if (i.value.trim()) n[i.dataset.rechner] = i.value.trim();
+  return n;
+}
+const gleicheNamen = (a, b) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());
+$("#llm-server").addEventListener("input", zeigeRechnerNamen);
+$("#whisper-server").addEventListener("input", zeigeRechnerNamen);
 async function oeffneEinstellungen() {
   entsperrtMit = null;
   for (const id of FELDER) $(id).value = "";
@@ -1684,6 +1765,7 @@ async function oeffneEinstellungen() {
     pinVorhanden = e.pin_gesetzt;
     llmServerGespeichert = e.llm_server || "";
     whisperGespeichert = e.whisper_server || "";
+    rechnerNamenGespeichert = e.rechner_namen || {};
     const status = $("#key-status");
     const v = e.deepl;
     status.textContent = e.schluessel_gesetzt
@@ -1726,6 +1808,8 @@ $("#einstellungen-form").addEventListener("submit", async (ev) => {
       $("#schritt-key").hidden = false;
       $("#llm-server").value = llmServerGespeichert;
       $("#whisper-server").value = whisperGespeichert;
+      $("#rechner-namen").textContent = "";
+      zeigeRechnerNamen();
       $("#deepl-limit").value = deeplLimitGespeichert;
       k.textContent = "Speichern";
       $("#llm-server").focus();
@@ -1740,8 +1824,10 @@ $("#einstellungen-form").addEventListener("submit", async (ev) => {
     if (entfernen && !schluessel) daten.deepl_entfernen = true;
     if ($("#llm-server").value.trim() !== llmServerGespeichert.trim()) daten.llm_server = $("#llm-server").value;
     if ($("#whisper-server").value.trim() !== whisperGespeichert.trim()) daten.whisper_server = $("#whisper-server").value;
+    const namen = rechnerNamenAusFeld();
+    if (!gleicheNamen(namen, rechnerNamenGespeichert)) daten.rechner_namen = namen;
     if (!schluessel && !neuerPin && !("deepl_limit" in daten) && !daten.deepl_entfernen &&
-        !("llm_server" in daten) && !("whisper_server" in daten)) { dialog.close(); return; }
+        !("llm_server" in daten) && !("whisper_server" in daten) && !("rechner_namen" in daten)) { dialog.close(); return; }
     if (schluessel.endsWith(":fx") === false && schluessel &&
         !confirm("Das ist ein DeepL-Pro-Schlüssel – der kostet pro Zeichen. Das Programm hört trotzdem beim " +
                  "Monatslimit auf. Speichern?")) { einstellungenMeldung(""); return; }
@@ -1749,6 +1835,7 @@ $("#einstellungen-form").addEventListener("submit", async (ev) => {
     await api("/api/einstellungen", daten);
     if ("llm_server" in daten) llmServerGespeichert = daten.llm_server;
     if ("whisper_server" in daten) whisperGespeichert = daten.whisper_server;
+    if ("rechner_namen" in daten) rechnerNamenGespeichert = daten.rechner_namen;
     einstellungenMeldung("Gespeichert ✓", true);
     ladeStatus();
     setTimeout(() => dialog.close(), 900);

@@ -48,7 +48,7 @@ Bibel und Glossar gehen immer – auch ohne PC und ohne Internet.
    bash install.sh
    ```
 4. Das Programm fragt nacheinander (alles lässt sich später ändern):
-   - **Sprachmodell-Server** – Adresse des KI-PCs, z. B. `http://192.168.1.50:11434 translategemma:12b`. Leer lassen, wenn es (noch) keinen gibt.
+   - **Sprachmodell-Server** – Adresse des KI-PCs, z. B. `http://192.168.1.50:11434 translategemma:12b`. Leer lassen, wenn es (noch) keinen gibt. Darunter kann man jedem Rechner einen **Anzeigenamen** geben (z. B. „Stream-PC“) – der erscheint oben rechts im Programm.
    - **Admin-PIN** – mindestens 4 Zeichen, gut merken. Damit ändert man Einstellungen und verwaltet Handys.
    - **DeepL-Schlüssel** – siehe unten. Leer lassen geht.
    - **Bildschirm nie sperren?** → Enter (ja).

@@ -5,6 +5,7 @@ import json
 import os
 import sys
 import tempfile
+from urllib.parse import urlparse
 
 def _datenordner():
     """Wo die eigenen Daten liegen – dort, wo das jeweilige System es für Programme vorsieht:
@@ -56,6 +57,17 @@ def setze(**werte):
     daten = lade()
     daten.update(werte)
     speichere_json(DATEI, daten)
+
+
+def rechner_name(adresse):
+    """Anzeigename für einen KI-Rechner (oben rechts im Programm), je Rechner einstellbar unter ⚙ Einstellungen
+    („rechner_namen“: {Rechner: Name}). Gilt für alles auf diesem Rechner (Übersetzung und Spracherkennung).
+    Ohne eigenen Namen: „dieser Laptop“ bzw. „KI-PC“."""
+    host = (urlparse(adresse).hostname or "").lower()
+    namen = lade().get("rechner_namen")
+    if isinstance(namen, dict) and str(namen.get(host) or "").strip():
+        return str(namen[host]).strip()[:30]
+    return "dieser Laptop" if host in ("127.0.0.1", "localhost", "::1") else "KI-PC"
 
 
 def deepl_schluessel():

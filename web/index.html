@@ -147,7 +147,10 @@
       <option value="de">Sprecher: Deutsch → Rumänisch</option>
       <option value="auto">Sprache automatisch erkennen</option>
     </select>
-    <span class="pegel" title="Lautstärke am Mikrofon"><span id="live-pegel"></span></span>
+    <select id="live-eingang" aria-label="Woher der Ton kommt" title="Woher der Ton kommt – z. B. die USB-Soundkarte am Mischpult">
+      <option value="">Eingang: Standard</option>
+    </select>
+    <span class="pegel" title="Lautstärke am Eingang"><span id="live-pegel"></span></span>
     <span id="live-status" class="klein"></span>
     <button id="live-kopieren" class="knopf leise" type="button" title="Alle Übersetzungen kopieren (Strg+K)" data-kuerzel="Strg+K">⧉</button>
     <button id="live-leeren" class="knopf leise" type="button" title="Mitschrift leeren">🗑</button>
@@ -157,7 +160,7 @@
     <div class="live-kopf klein">Übersetzung</div>
     <div id="live-text" class="live-text" aria-live="polite">
       <p class="leer">„● Zuhören“ drücken. Gesprochenes erscheint hier – links wie gehört, rechts übersetzt.<br>
-        Am besten das Mikrofon nah an den Lautsprecher oder ans Mischpult anschließen.</p>
+        Am besten den Ton vom Mischpult nehmen (z. B. über eine USB-Soundkarte) und oben unter „Eingang“ auswählen.</p>
     </div>
   </div>
 </main>
@@ -316,6 +319,10 @@
         placeholder="http://192.168.1.50:11434 translategemma:12b&#10;http://127.0.0.1:11434 translategemma:4b"></textarea>
       <label for="whisper-server">Spracherkennungs-Server <span class="klein">(für „Live“, whisper-server)</span></label>
       <textarea id="whisper-server" rows="2" spellcheck="false" placeholder="http://192.168.1.50:8080"></textarea>
+      <div id="rechner-namen-feld" hidden>
+        <p class="feld-titel">Anzeigename oben rechts <span class="klein">(je Rechner · leer = „KI-PC“)</span></p>
+        <div id="rechner-namen" class="rechner-namen"></div>
+      </div>
       <details>
         <summary>DeepL (optional, als Ersatz)</summary>
         <p id="key-status" class="key-status"></p>

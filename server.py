@@ -214,6 +214,7 @@ class Handler(BaseHTTPRequestHandler):
                     "deepl": deepl.verbrauch(),
                     "llm_server": einstellungen.lade().get("llm_server", ""),
                     "whisper_server": einstellungen.lade().get("whisper_server", ""),
+                    "rechner_namen": einstellungen.lade().get("rechner_namen") or {},
                     "pin_gesetzt": einstellungen.pin_gesetzt(),
                 })
             if url.path == "/api/glossary":
@@ -451,23 +452,21 @@ class Handler(BaseHTTPRequestHandler):
         if lokal.eingerichtet():
             try:
                 adresse, modell = lokal.waehle_server()
-                host = urlparse(adresse).hostname
-                aktiv = {"art": "lokal", "modell": modell,
-                         "name": "Laptop" if host in ("127.0.0.1", "localhost") else "Gemeinde-PC"}
+                aktiv = {"art": "lokal", "modell": modell, "name": einstellungen.rechner_name(adresse)}
             except lokal.LokalFehler:
                 pass
         if aktiv is None and einstellungen.deepl_schluessel():
             aktiv = {"art": "deepl", "name": "DeepL", "modell": deepl.verbrauch()["tarif"]}
-        hoeren_status = None
+        hoeren_status = hoeren_name = None
         if hoeren.eingerichtet():
             try:
-                hoeren.waehle_server()
+                hoeren_name = einstellungen.rechner_name(hoeren.waehle_server())
                 hoeren_status = "bereit"
             except hoeren.HoerFehler:
                 hoeren_status = "nicht erreichbar"
         b = None if self.vom_laptop() else self.angemeldet()
         return {"aktiv": aktiv, "lokal_eingerichtet": lokal.eingerichtet(), "verbrauch": deepl.verbrauch(),
-                "hoeren": hoeren_status, "fern": not self.vom_laptop(),
+                "hoeren": hoeren_status, "hoeren_name": hoeren_name, "fern": not self.vom_laptop(),
                 "nur_lesen": not self.vom_laptop() and not (b and b["darf_bearbeiten"]),
                 "benutzer": b and b["name"]}
 
@@ -513,6 +512,12 @@ class Handler(BaseHTTPRequestHandler):
                 if not z.startswith(("http://", "https://")) or " " in z:
                     return self.fehler(f"Diese Zeile verstehe ich nicht: „{z}“. Format: http://ADRESSE:8080")
             einstellungen.setze(whisper_server="\n".join(zeilen))
+        if "rechner_namen" in daten:
+            roh = daten.get("rechner_namen") or {}
+            if not isinstance(roh, dict):
+                return self.fehler("Die Anzeigenamen sind ungültig.")
+            einstellungen.setze(rechner_namen={str(h).strip().lower()[:100]: " ".join(str(n).split())[:30]
+                                               for h, n in roh.items() if str(h).strip() and str(n).strip()})
         if neuer_pin:
             einstellungen.setze_pin(neuer_pin)
         if schluessel:
