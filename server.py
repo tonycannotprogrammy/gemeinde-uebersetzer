@@ -505,6 +505,13 @@ class Handler(BaseHTTPRequestHandler):
                 t = z.split()
                 if len(t) != 2 or not t[0].startswith(("http://", "https://")):
                     return self.fehler(f"Diese Zeile verstehe ich nicht: „{z}“. Format: http://ADRESSE:11434 MODELL")
+            for z in zeilen:   # Tippfehler im Modellnamen gleich hier melden, nicht erst im Gottesdienst
+                adresse, modell = z.split()
+                vorhanden = lokal.fehlendes_modell(adresse.rstrip("/"), modell)
+                if vorhanden is not None:
+                    return self.fehler(f"Das Modell „{modell}“ gibt es auf {adresse} nicht. Dort installiert: "
+                                       f"{', '.join(vorhanden) or 'keins'}. Einen Namen für die Anzeige bitte "
+                                       "unten bei „Anzeigename“ eintragen, nicht hinter das Modell.")
             einstellungen.setze(llm_server="\n".join(zeilen))
         if "whisper_server" in daten:
             zeilen = [z.strip().rstrip("/") for z in str(daten.get("whisper_server") or "").splitlines() if z.strip()]

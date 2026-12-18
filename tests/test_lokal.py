@@ -32,8 +32,9 @@ class FakeOllama(BaseHTTPRequestHandler):
         pass
 
     def do_GET(self):
-        if self.path == "/api/version":
-            body = b'{"version":"0.0.0"}'
+        if self.path in ("/api/version", "/api/tags"):
+            body = (b'{"version":"0.0.0"}' if self.path == "/api/version" else
+                    json.dumps({"models": [{"name": m + ":latest"} for m in sorted(self.modelle)]}).encode())
             self.send_response(200)
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
@@ -83,6 +84,12 @@ class Lokal(unittest.TestCase):
             json.dump({"eintraege": []}, f)
 
     # ---------------------------------------------------------------- Einstellungen / Serverwahl
+    def test_fehlendes_modell(self):
+        self.assertIsNone(lokal.fehlendes_modell(self.adresse, "testmodell"))          # :latest gilt
+        self.assertIsNone(lokal.fehlendes_modell(self.adresse, "testmodell:latest"))
+        self.assertEqual(lokal.fehlendes_modell(self.adresse, "testmodellStream-PC"), ["testmodell:latest"])
+        self.assertIsNone(lokal.fehlendes_modell(TOTE_ADRESSE, "egal"))                 # nicht prüfbar
+
     def test_server_liste_ignoriert_unsinn(self):
         einstellungen.setze(llm_server="http://a:1 m1\nquatsch\n\nftp://b m2\nhttps://c/ m3")
         self.assertEqual(lokal.server_liste(), [("http://a:1", "m1"), ("https://c", "m3")])

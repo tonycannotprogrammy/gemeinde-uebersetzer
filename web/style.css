@@ -317,7 +317,8 @@ mark.glossar-wort {
 .dialog .feld-titel { font-weight: 700; margin-top: 0.2rem; }
 .rechner-namen { display: flex; flex-direction: column; gap: 0.35rem; }
 .dialog label.rechner-name { display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr; align-items: center; gap: 0.6rem; font-weight: 400; }
-.rechner-name span { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+.rechner-name > span { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+.rechner-name .dienste { font-family: inherit; color: var(--text-leise); }
 @media (max-width: 480px) { .dialog label.rechner-name { grid-template-columns: 1fr; gap: 0.2rem; } }
 .dialog p { margin: 0; }
 .dialog textarea { font-size: 1rem; font-family: ui-monospace, monospace; }

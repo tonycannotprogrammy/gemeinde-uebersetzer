@@ -1718,11 +1718,18 @@ let llmServerGespeichert = "", whisperGespeichert = "", deeplLimitGespeichert = 
 // Anzeigenamen: für jeden Rechner, der in den beiden Server-Feldern vorkommt, ein Eingabefeld
 const LOKALE_RECHNER = ["127.0.0.1", "localhost", "[::1]"];
 function rechnerAusFeldern() {
-  const rechner = [];
-  for (const z of ($("#llm-server").value + "\n" + $("#whisper-server").value).split("\n")) {
-    const w = z.trim().split(/\s+/)[0];
-    if (!/^https?:\/\//.test(w)) continue;
-    try { const h = new URL(w).hostname.toLowerCase(); if (h && !rechner.includes(h)) rechner.push(h); } catch (e) { /* unfertig */ }
+  const rechner = new Map();   // Rechner → was dort läuft
+  for (const [feld, dienst] of [["#llm-server", "Übersetzung"], ["#whisper-server", "Spracherkennung"]]) {
+    for (const z of $(feld).value.split("\n")) {
+      const w = z.trim().split(/\s+/)[0];
+      if (!/^https?:\/\//.test(w)) continue;
+      try {
+        const h = new URL(w).hostname.toLowerCase();
+        if (!h) continue;
+        if (!rechner.has(h)) rechner.set(h, []);
+        if (!rechner.get(h).includes(dienst)) rechner.get(h).push(dienst);
+      } catch (e) { /* unfertig */ }
+    }
   }
   return rechner;
 }
@@ -1732,8 +1739,8 @@ function zeigeRechnerNamen() {
   for (const i of box.querySelectorAll("input")) bisher[i.dataset.rechner] = i.value;
   box.textContent = "";
   const rechner = rechnerAusFeldern();
-  $("#rechner-namen-feld").hidden = !rechner.length;
-  for (const h of rechner) {
+  $("#rechner-namen-feld").hidden = !rechner.size;
+  for (const [h, dienste] of rechner) {
     const zeile = el("label", "rechner-name");
     const eingabe = el("input");
     eingabe.type = "text";
@@ -1741,7 +1748,9 @@ function zeigeRechnerNamen() {
     eingabe.dataset.rechner = h;
     eingabe.placeholder = LOKALE_RECHNER.includes(h) ? "dieser Laptop" : "KI-PC";
     eingabe.value = h in bisher ? bisher[h] : (rechnerNamenGespeichert[h] || "");
-    zeile.append(el("span", "klein", LOKALE_RECHNER.includes(h) ? "dieser Laptop (" + h + ")" : h), eingabe);
+    const wer = el("span", "klein", LOKALE_RECHNER.includes(h) ? "dieser Laptop (" + h + ")" : "PC " + h);
+    wer.append(el("br"), el("span", "dienste", dienste.join(" + ")));
+    zeile.append(wer, eingabe);
     box.append(zeile);
   }
 }

@@ -53,6 +53,19 @@ def _erreichbar(adresse):
         return False
 
 
+def fehlendes_modell(adresse, modell):
+    """Fürs Speichern der Einstellungen: None, wenn das Modell auf dem Server installiert ist oder der Server
+    gerade nicht antwortet (dann lässt sich nichts prüfen) – sonst die Liste der dort installierten Modelle."""
+    try:
+        with urllib.request.urlopen(adresse + "/api/tags", timeout=ZEITLIMIT_VERBINDUNG) as a:
+            namen = [str(m.get("name") or "") for m in json.loads(a.read().decode("utf-8")).get("models", [])]
+    except (urllib.error.URLError, OSError, ValueError, AttributeError):
+        return None
+    if modell in namen or (":" not in modell and modell + ":latest" in namen):
+        return None
+    return namen
+
+
 def waehle_server():
     """Erster erreichbarer Server → (adresse, modell). Wirft LokalFehler, wenn keiner antwortet."""
     liste = server_liste()
