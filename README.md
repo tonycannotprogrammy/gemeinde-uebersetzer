@@ -10,7 +10,7 @@
 
 ## Was kann das?
 
-**Übersetzen** (Bild oben) – Text einfügen, Strg+Enter. Die Sprache wird erkannt. Glossar-Begriffe werden eingehalten, **Namen** (Personen, Gemeinden) bleiben unübersetzt, zitierte **Bibelverse** stehen im echten Wortlaut darunter.
+**Übersetzen** (Bild oben) – Text einfügen, Enter (neue Zeile: Umschalt+Enter). Die Sprache wird erkannt. Glossar-Begriffe werden eingehalten, **Namen** (Personen, Gemeinden) bleiben unübersetzt, zitierte **Bibelverse** stehen im echten Wortlaut darunter.
 
 | | |
 |---|---|
@@ -110,7 +110,7 @@ Free kostet nie etwas (500.000 Zeichen im Monat; ein Sonntag braucht ca. 10.000�
 |---|---|
 | **Strg + ← / →** | Reiter wechseln (ganz rechts: Menü, Enter öffnet) |
 | **Strg + 1 / 2 / 4** · **Strg + 3** | Übersetzen / Bibel / Lieder · Glossar |
-| **Strg + Enter** | übersetzen |
+| **Enter** · Strg + Enter | übersetzen (Umschalt + Enter: neue Zeile) |
 | **Strg + K** · **Strg + G** · **Strg + U** | kopieren · ins Glossar · Richtung umdrehen |
 | **Strg + F** | ins Suchfeld |
 | **Strg + ↑ / ↓** · **Strg + U** | Bibel: voriges / nächstes Kapitel · Suchart wechseln |

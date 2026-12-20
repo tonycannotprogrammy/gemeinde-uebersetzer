@@ -731,6 +731,13 @@ for (const box of [quelle, ergebnis]) {
   box.addEventListener("scroll", versteckeTipp);
 }
 quelle.addEventListener("keydown", versteckeTipp);
+// Enter übersetzt sofort, Umschalt+Enter macht eine neue Zeile (Strg+Enter geht weiterhin)
+quelle.enterKeyHint = "go";
+quelle.addEventListener("keydown", (ev) => {
+  if (ev.key !== "Enter" || ev.shiftKey || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing) return;
+  ev.preventDefault();
+  uebersetze();
+});
 
 // ---- Markiertes Wort aus Original + Übersetzung ins Glossar
 
@@ -2360,7 +2367,8 @@ const KUERZEL = [
     ["Strg halten", "Kürzel an den Knöpfen zeigen"],
     ["Alt + F4 · Alt + Tab", "Programm schließen · zu anderen Fenstern"],
   ]],
-  ["Übersetzen", [["Strg + U", "Richtung umdrehen (Rumänisch ⇄ Deutsch)"]]],
+  ["Übersetzen", [["Enter", "übersetzen"], ["Umschalt + Enter", "neue Zeile im Text"],
+    ["Strg + U", "Richtung umdrehen (Rumänisch ⇄ Deutsch)"]]],
   ["Bibel", [["Strg + ↑ / ↓", "voriges / nächstes Kapitel"], ["Strg + U", "Suchart: automatisch → Stelle → Wortlaut"]]],
   ["Lieder", [["Strg + ↑ / ↓", "vorige / nächste Strophe (auch beim Schreiben)"],
     ["↑ / ↓ · ← / → · Bild ↑ / ↓", "vorige / nächste Strophe, wenn kein Textfeld aktiv ist (auch mit Präsentations-Fernbedienung)"],
