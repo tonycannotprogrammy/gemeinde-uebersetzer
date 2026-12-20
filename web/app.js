@@ -896,23 +896,124 @@ function wachse(t) { t.style.height = "auto"; t.style.height = t.scrollHeight + 
 function zeigeStrophen() {
   const ro = strophen(lied.ro), de = strophen(lied.de);
   strophenBox.textContent = "";
+  aktStrophe = -1;
   if (!lied.ro.trim()) return;
-  strophenBox.append(el("div", "lied-spalte-titel titel-ro", "Rumänisch"),
+  strophenBox.append(el("div", "lied-spalte-titel titel-ro", NUR_LESEN ? "Rumänisch" : "Rumänisch – falls unsauber übernommen, hier korrigieren"),
     el("div", "lied-spalte-titel titel-de", NUR_LESEN ? "Deutsch" : "Deutsch – direkt hier korrigieren"));
   // Gleich viele Strophen → nebeneinander; sonst alles in einem Block
-  const paare = de.length === ro.length || !de.length ? ro.map((r, i) => [r, de[i] || ""]) : [[ro.join("\n\n"), de.join("\n\n")]];
-  for (const [r, d] of paare) {
+  const gepaart = de.length === ro.length || !de.length;
+  const paare = gepaart ? ro.map((r, i) => [r, de[i] || ""]) : [[ro.join("\n\n"), de.join("\n\n")]];
+  paare.forEach(([r, d], i) => {
+    const zelle = el("div", "strophe-ro");
+    zelle.dataset.i = i;
+    if (NUR_LESEN) zelle.textContent = r;
+    else {
+      const rt = el("textarea", "strophe-ro-text kein-esc");
+      rt.value = r;
+      rt.lang = "ro";
+      rt.spellcheck = false;
+      rt.rows = 1;
+      rt.setAttribute("aria-label", "Rumänisch, Strophe " + (i + 1));
+      rt.addEventListener("input", () => { wachse(rt); liedGeaendert(); });
+      zelle.append(rt);
+      if (gepaart && ro.length > 1) {
+        const weg = el("button", "strophe-weg", "🗑");
+        weg.type = "button";
+        weg.title = "Diese Strophe löschen (Rumänisch und Deutsch) – z. B. Werbung oder doppelt übernommener Text";
+        weg.addEventListener("click", () => loescheStrophe(i));
+        zelle.append(weg);
+      }
+      requestAnimationFrame(() => wachse(rt));
+    }
     const t = el("textarea", "strophe-de kein-esc");
+    t.dataset.i = i;
     t.value = d;
     t.lang = "de";
     t.spellcheck = false;
     t.rows = 1;
     t.readOnly = NUR_LESEN;
+    t.setAttribute("aria-label", "Deutsch, Strophe " + (i + 1));
     t.addEventListener("input", () => { wachse(t); liedGeaendert(); });
-    strophenBox.append(el("div", "strophe-ro", r), t);
+    strophenBox.append(zelle, t);
     requestAnimationFrame(() => wachse(t));
-  }
+  });
 }
+// Rumänisch aus den Strophen-Feldern (nur wenn sie bearbeitbar angezeigt werden)
+const roFelder = () => [...strophenBox.querySelectorAll(".strophe-ro-text")];
+function uebernimmRo() {
+  if ($("#lied-roh").hidden && roFelder().length) lied.ro = roFelder().map((t) => t.value.trim()).filter(Boolean).join("\n\n");
+}
+function loescheStrophe(i) {
+  uebernimmRo();
+  if (strophenBox.querySelector(".strophe-de")) lied.de = deAusStrophen();
+  const ro = strophen(lied.ro), de = strophen(lied.de);
+  if (ro.length < 2) return;
+  const dieses = lied, vorher = { ro: lied.ro, de: lied.de };
+  const mitDeutsch = de.length === ro.length;
+  ro.splice(i, 1);
+  if (mitDeutsch) de.splice(i, 1);
+  lied.ro = ro.join("\n\n");
+  if (mitDeutsch) lied.de = de.join("\n\n");
+  zeigeStrophen();
+  liedSpeichern();
+  toast("Strophe " + (i + 1) + " gelöscht.", "↩ Rückgängig", () => {
+    if (lied !== dieses) return toast("Das Lied ist nicht mehr offen.");
+    lied.ro = vorher.ro; lied.de = vorher.de;
+    zeigeStrophen();
+    liedSpeichern();
+  });
+}
+
+// ---- Von Strophe zu Strophe: Strg+↑/↓ überall, ↑/↓ · Bild↑/↓ außerhalb der Felder (auch mit Präsentations-Fernbedienung),
+// im Textfeld ↑ in der ersten / ↓ in der letzten Zeile
+let aktStrophe = -1;
+const strophenPaare = () => [...strophenBox.querySelectorAll(".strophe-de")]
+  .map((de) => ({ de, ro: strophenBox.querySelector('.strophe-ro[data-i="' + de.dataset.i + '"]') }));
+function markiereStrophe(i, scrollen) {
+  const paare = strophenPaare();
+  if (!paare.length) return null;
+  aktStrophe = Math.max(0, Math.min(paare.length - 1, i));
+  paare.forEach((p, j) => { p.de.classList.toggle("aktuell", j === aktStrophe); p.ro?.classList.toggle("aktuell", j === aktStrophe); });
+  const p = paare[aktStrophe];
+  if (scrollen) (roZu || liedAnsicht === "block" || !p.ro ? p.de : p.ro).scrollIntoView({ block: roZu ? "center" : "start", behavior: "smooth" });
+  return p;
+}
+function springeStrophe(schritt) {
+  if ($("#lied-ansicht").hidden || !strophenBox.querySelector(".strophe-de")) return false;
+  const f = document.activeElement;
+  const imFeld = strophenBox.contains(f) && f.tagName === "TEXTAREA";
+  const von = imFeld ? Number((f.closest(".strophe-ro") || f).dataset.i) : aktStrophe;
+  const p = markiereStrophe(von < 0 ? (schritt > 0 ? 0 : Infinity) : von + schritt, true);
+  if (p && imFeld) (f.classList.contains("strophe-ro-text") && p.ro?.querySelector("textarea") || p.de).focus({ preventScroll: true });
+  return true;
+}
+strophenBox.addEventListener("focusin", (ev) => {
+  const z = ev.target.closest(".strophe-ro, .strophe-de");
+  if (z) markiereStrophe(Number(z.dataset.i), false);
+});
+strophenBox.addEventListener("keydown", (ev) => {
+  const t = ev.target;
+  if (t.tagName !== "TEXTAREA" || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
+  if (ev.key !== "ArrowUp" && ev.key !== "ArrowDown") return;
+  const hoch = ev.key === "ArrowUp";
+  if (hoch ? t.value.slice(0, t.selectionStart).includes("\n") : t.value.slice(t.selectionEnd).includes("\n")) return;
+  const felder = [...strophenBox.querySelectorAll(t.classList.contains("strophe-de") ? ".strophe-de" : ".strophe-ro-text")];
+  const n = felder[felder.indexOf(t) + (hoch ? -1 : 1)];
+  if (!n) return;
+  ev.preventDefault();
+  n.focus();
+  const pos = hoch ? n.value.length : 0;
+  n.setSelectionRange(pos, pos);
+  n.scrollIntoView({ block: "nearest", behavior: "smooth" });
+});
+document.addEventListener("keydown", (ev) => {
+  if (aktuellerReiter() !== "lieder" || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
+  if (document.querySelector("dialog[open]") || !mehrMenue.hidden) return;
+  const f = document.activeElement;
+  if (f && ["INPUT", "TEXTAREA", "SELECT"].includes(f.tagName)) return;
+  const schritt = { ArrowUp: -1, ArrowLeft: -1, PageUp: -1, ArrowDown: 1, ArrowRight: 1, PageDown: 1 }[ev.key];
+  if (schritt && springeStrophe(schritt)) ev.preventDefault();
+});
 // Anzeige-Art und Einklappen (bleibt auf diesem Gerät gespeichert)
 let liedAnsicht = "neben", roZu = false;
 try { liedAnsicht = localStorage.getItem("liedAnsicht") || (matchMedia("(max-width: 900px)").matches ? "versetzt" : "neben"); roZu = localStorage.getItem("roZu") === "1"; } catch (e) { /* egal */ }
@@ -927,7 +1028,7 @@ function setzeLiedAnsicht(ansicht, zu) {
   for (const k of document.querySelectorAll("[data-ansicht]")) k.setAttribute("aria-pressed", String(k.dataset.ansicht === wirklich));
   $("#ro-klappen").setAttribute("aria-pressed", String(zu));
   $("#ro-klappen").textContent = zu ? "▸ Rumänisch einblenden" : "▾ Rumänisch ausblenden";
-  requestAnimationFrame(() => strophenBox.querySelectorAll(".strophe-de").forEach(wachse));
+  requestAnimationFrame(() => strophenBox.querySelectorAll(".strophe-de, .strophe-ro-text").forEach(wachse));
 }
 for (const k of document.querySelectorAll("[data-ansicht]")) k.addEventListener("click", () => setzeLiedAnsicht(k.dataset.ansicht, roZu));
 $("#ro-klappen").addEventListener("click", () => setzeLiedAnsicht(liedAnsicht, !roZu));
@@ -956,7 +1057,7 @@ async function liedSpeichern(status) {
   if (!lied) return;
   if (NUR_LESEN) { speicherTimer = null; $("#lied-motor").textContent = "Nur ansehen – gespeichert wird am Übersetzer-Laptop."; return; }
   if (!$("#lied-roh").hidden) lied.ro = liedRo.value;
-  else if (strophenBox.querySelector(".strophe-de")) lied.de = deAusStrophen();
+  else if (strophenBox.querySelector(".strophe-de")) { lied.de = deAusStrophen(); uebernimmRo(); }
   lied.titel = liedTitel.value;
   if (status) lied.status = status;
   if (!lied.ro.trim()) return;
@@ -1036,7 +1137,7 @@ $("#lied-original").addEventListener("click", () => {
   if (!lied) return;
   const roh = $("#lied-roh");
   if (roh.hidden) {                    // Original bearbeiten
-    if (strophenBox.querySelector(".strophe-de")) lied.de = deAusStrophen();
+    if (strophenBox.querySelector(".strophe-de")) { lied.de = deAusStrophen(); uebernimmRo(); }
     roh.hidden = false;
     strophenBox.textContent = "";
     liedRo.value = lied.ro;
@@ -1053,7 +1154,7 @@ liedTitel.addEventListener("input", liedGeaendert);
 
 async function liedUebersetzen() {
   if (!lied) return;
-  if (!$("#lied-roh").hidden) { lied.ro = liedRo.value; }
+  if (!$("#lied-roh").hidden) { lied.ro = liedRo.value; } else uebernimmRo();
   const text = lied.ro.trim();
   if (!text) return liedRo.focus();
   const bisher = strophenBox.querySelector(".strophe-de") ? deAusStrophen() : lied.de;
@@ -2261,7 +2362,9 @@ const KUERZEL = [
   ]],
   ["Übersetzen", [["Strg + U", "Richtung umdrehen (Rumänisch ⇄ Deutsch)"]]],
   ["Bibel", [["Strg + ↑ / ↓", "voriges / nächstes Kapitel"], ["Strg + U", "Suchart: automatisch → Stelle → Wortlaut"]]],
-  ["Lieder", [["Strg + S", "✓ Passt so (als geprüft speichern)"], ["Link einfügen + Enter", "Lied von melodia.ro & Co. holen"]]],
+  ["Lieder", [["Strg + ↑ / ↓", "vorige / nächste Strophe (auch beim Schreiben)"],
+    ["↑ / ↓ · ← / → · Bild ↑ / ↓", "vorige / nächste Strophe, wenn kein Textfeld aktiv ist (auch mit Präsentations-Fernbedienung)"],
+    ["Strg + S", "✓ Passt so (als geprüft speichern)"], ["Link einfügen + Enter", "Lied von melodia.ro & Co. holen"]]],
   ["Live (wenn eingeblendet)", [["Strg + L · Leertaste", "Zuhören an/aus"], ["Strg + U", "Sprache des Sprechers wechseln"]]],
 ];
 function zeigeKuerzelHilfe() {
@@ -2316,6 +2419,8 @@ function weitereKuerzel(ev) {
     else { if (reiter !== "live") zeigeReiter("live"); $("#live-start").click(); }
   } else if ((t === "ArrowUp" || t === "ArrowDown") && reiter === "bibel") {
     klick(t === "ArrowUp" ? "#kap-zurueck" : "#kap-vor");
+  } else if ((t === "ArrowUp" || t === "ArrowDown") && reiter === "lieder") {
+    erledigt = springeStrophe(t === "ArrowUp" ? -1 : 1);
   } else erledigt = false;
   if (erledigt) { ev.preventDefault(); ev.stopPropagation(); }
   return erledigt;
