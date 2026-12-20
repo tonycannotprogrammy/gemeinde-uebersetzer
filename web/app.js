@@ -311,8 +311,21 @@ function rateSprache(text) {
 }
 
 let tippTimer;
+// Text gelöscht (auch mit Esc) → alte Übersetzung weg, laufende abbrechen
+function leereErgebnis() {
+  if (laeuft) laeuft.abort();
+  letzte = null;
+  auswahlErgebnis = "";
+  bibelZitate = [];
+  ergebnis.classList.remove("fehler");
+  ergebnis.textContent = "";
+  ergebnis.append(el("span", "leer", "Die Übersetzung erscheint hier."));
+  $("#ergebnis-kopieren").disabled = true;
+  $("#motor").textContent = "";
+  hinweise.textContent = "";
+}
 quelle.addEventListener("input", () => {
-  if (!quelle.value.trim()) zielVonHand = false;
+  if (!quelle.value.trim()) { zielVonHand = false; leereErgebnis(); }
   const s = rateSprache(quelle.value);
   if (s && !zielVonHand) setzeZiel(anderes(s), false);
   auswahlQuelle = "";
